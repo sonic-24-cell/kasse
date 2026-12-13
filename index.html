@@ -330,7 +330,8 @@
     const last = S.events[S.events.length-1];
     if(!last){ toast("Nichts zum Zurücknehmen"); return; }
     ask({title:"Letzten zurücknehmen?", text:`${NAME[last.k]} von ${fmtTime(last.t)} wird entfernt.`, ok:"Ja, zurück"})
-      .then(r=>{ if(!r) return; const x=S.events.pop(); S.undos=S.undos||[]; S.undos.push({k:x.k, t:x.t, u:Date.now()}); S[x.k==="g"?"bandsG":"bandsN"]++; save(); render(); toast("Zurückgenommen"); });
+      .then(r=>{ if(!r) return; const x=S.events.pop(); S.undos=S.undos||[]; S.undos.push({k:x.k, t:x.t, u:Date.now()}); S[x.k==="g"?"bandsG":"bandsN"]++; save(); render(); toast("Zurückgenommen");
+        tgSend(`↶ ${clock()} Uhr zurückgenommen: ${NAME[x.k]} von ${clock(x.t)} Uhr (heute ${S.undos.length}x)`, "me"); });
   });
 
   /* Gesamtzahl aufdecken: lang drücken */
