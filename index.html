@@ -80,6 +80,34 @@
   @keyframes pop{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
   .plus.flash .plusSign{opacity:0}
 
+  .counter .price{font-size:15px;color:#7a7a7a;font-weight:500;margin-left:8px}
+  .counters{grid-template-rows:1fr auto}
+  .field{min-width:0}.field input,.field select{min-width:0;width:100%;box-sizing:border-box}
+  .extras{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .extra{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 12px}
+  .extra .plus{flex:0 0 96px;min-height:64px;height:64px;font-size:44px;border-radius:14px}
+  .extra .name{font-size:20px;font-weight:600;flex:1}
+  .extra .cnt{font-size:24px;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;transition:color .25s}
+  .extra .pop{font-size:30px}
+  .extra.hidden{display:none}
+  .extras.one{grid-template-columns:1fr}
+
+  /* Kassenrechner */
+  .kasse{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;background:#0b1414;border:1px solid #173232;border-radius:18px;padding:10px 14px;margin-bottom:10px}
+  .kasse .pay{display:flex;flex-direction:column;min-width:150px}
+  .kasse .pay span,.kasse .chg span{font-size:13px;color:#7fa9a9;text-transform:uppercase;letter-spacing:.05em}
+  .kasse .pay b{font-size:40px;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1}
+  .notes{display:flex;gap:8px;flex-wrap:wrap}
+  .notes button{background:#162626;border:1px solid #244040;color:#dff;border-radius:12px;padding:12px 14px;font-size:18px;min-width:58px}
+  .notes button:active{background:#244040}
+  .kasse .chg{display:flex;flex-direction:column;min-width:150px;text-align:right}
+  .kasse .chg b{font-size:30px;color:#9ee8a6;font-variant-numeric:tabular-nums;line-height:1.15}
+  .kasse .chg b.miss{color:#f0b25a}
+  .kasse .chg small{color:#6a8a8a;font-size:14px}
+  .next{background:var(--petrol);color:#fff;border-radius:14px;padding:16px 18px;font-size:18px;font-weight:600}
+  .next:active{background:var(--petrol-press)}
+  .kasse.idle .pay b{color:#3a5555}
+
   /* Fuß */
   .bottom{display:flex;justify-content:space-between;align-items:center;color:#4a4a4a;font-size:14px}
   .settings-btn{background:transparent;color:#7a7a7a;font-size:17px;padding:10px 14px;border-radius:12px}
@@ -89,7 +117,9 @@
   .toast.show{opacity:1}
 
   @media (orientation:portrait){
-    .counters{grid-template-columns:1fr}
+    .kasse{grid-template-columns:1fr 1fr}
+    .kasse .notes{grid-column:1 / -1;order:3}
+    .kasse .next{grid-column:1 / -1;order:4}
     .plus{min-height:110px;font-size:72px}
   }
   @media (max-width:600px){
@@ -100,11 +130,28 @@
     .total .hint{display:none}
     .topbtns{width:100%}
     .topbtns button{flex:1;justify-content:center;padding:12px 8px;font-size:15px}
-    .counters{gap:10px;margin:10px 0}
+    .counters{gap:8px;margin:8px 0;grid-template-columns:repeat(3,1fr)}
+    .counter .head{flex-direction:column;align-items:flex-start;padding:0 2px;gap:2px}
+    .counter .name{font-size:16px !important}
+    .counter .name .price{display:block;margin:2px 0 0}
+    .counter .cnt{position:absolute;right:12px;top:32px;font-size:18px !important;pointer-events:none}
+    .counter{position:relative}
+    .lastline,#lastInfo{display:none}
     .counter{padding:10px;gap:8px}
     .counter .name{font-size:21px}
     .counter .cnt{font-size:26px}
     .plus{min-height:0;font-size:60px}
+    .extras{gap:10px}
+    .extra{padding:8px;gap:8px}
+    .extra .plus{flex-basis:64px;height:52px;min-height:52px;font-size:34px}
+    .extra .name{font-size:15px}
+    .extra .cnt{font-size:18px}
+    .kasse{padding:8px 10px;gap:8px}
+    .kasse .pay{min-width:0}.kasse .chg{min-width:0}
+    .kasse .pay b{font-size:30px}.kasse .chg b{font-size:22px}
+    .notes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+    .notes button{min-width:0;padding:10px 2px;font-size:14px}
+    .next{padding:12px}
     .bottom{flex-wrap:wrap;gap:8px;font-size:13px}
     .bottom > span:first-child{width:100%}
     .bands{flex-wrap:wrap;gap:6px}
@@ -183,6 +230,16 @@
 
 <div class="counters" id="counters"></div>
 
+<div class="kasse idle" id="kasse">
+  <div class="pay"><span>Zu zahlen</span><b id="paySum">0 €</b></div>
+  <div class="notes" id="notes">
+    <button data-v="5">5 €</button><button data-v="10">10 €</button><button data-v="20">20 €</button>
+    <button data-v="50">50 €</button><button data-v="100">100 €</button><button data-v="exact">Passend</button>
+  </div>
+  <div class="chg"><span>Rückgeld</span><b id="chgSum">–</b><small id="givenInfo">Gegeben: –</small></div>
+  <button class="next" id="nextBtn">Nächster ✓</button>
+</div>
+
 <div class="bottom">
   <span id="lastInfo">Noch kein Eintrag</span>
   <span class="bands">Bänder: <span id="bbN">Normal <b id="bandsN">0</b></span> · <span id="bbG">Gästeliste <b id="bandsG">0</b></span> <button class="smallbtn" id="refillBtn">Bänder nachlegen</button></span>
@@ -210,6 +267,19 @@
       </div>
     </div>
     <div>
+      <div class="card" style="margin-bottom:18px">
+        <h4>Preise Abendkasse</h4>
+        <div class="inline"><div class="field" style="flex:1">Männer (€)<input id="prM" inputmode="decimal"></div>
+          <div class="field" style="flex:1">Frauen (€)<input id="prF" inputmode="decimal"></div>
+          <div class="field" style="flex:1">Gästeliste (€)<input id="prG" inputmode="decimal"></div></div>
+        <div class="inline"><div class="field" style="flex:1">Gruppenticket: Personen<input id="grpN" inputmode="numeric"></div>
+          <div class="field" style="flex:1">Gruppenticket: Preis (€)<input id="prGrp" inputmode="decimal"></div></div>
+        <div class="field">Reserve-Knopf: Name (leer = ausgeblendet)<input id="resName" placeholder="z. B. Ermäßigt"></div>
+        <div class="inline"><div class="field" style="flex:1">Reserve: Preis (€)<input id="prRes" inputmode="decimal"></div>
+          <div class="field" style="flex:1">Reserve: Band<select id="resBand" style="font-size:16px;padding:10px;border-radius:10px;border:1px solid #333;background:#000;color:#fff">
+            <option value="N">Normales Band</option><option value="G">Gästeliste-Band</option><option value="">Kein Band</option></select></div></div>
+        <p class="muted">Der Kassenrechner zeigt nur, was zu zahlen ist, und speichert keinen Umsatz.</p>
+      </div>
       <div class="card" style="margin-bottom:18px">
         <h4>Neuer Abend: Zählung auf 0</h4>
         <button class="btn danger hold" id="resetBtn"><span class="fill"></span><span class="lbl">3 Sek. gedrückt halten zum Zurücksetzen</span></button>
@@ -308,6 +378,7 @@
   ];
   const BNAME = {N:"normalen Bänder", G:"Gästeliste-Bänder"};
   const NAME = Object.fromEntries(KINDS.map(x=>[x.k,x.name]));
+  NAME.grp = "Gruppe";
 
   /* ---------- Speichern ---------- */
   function load(){
@@ -319,8 +390,14 @@
   }
   function defaults(){ return {events:[], undos:[], pin:"1234", revealAll:false, revealSec:4, backups:[],
     bandsN:50, bandsG:20, startN:50, startG:20, bandsWarn:10,
+    prices:{m:10,f:10,g:0,grp:40,r:0}, grpN:5, resName:"", resBand:"N",
     tgToken:"", tgChat:"", tgMe:"", tgOverview:true, queue:[], lastSlot:null, lastOverviewTotal:null}; }
   let S = load();
+  NAME.r = S.resName || "Reserve";
+  const pers = e => e.n || 1;
+  const bandOf = e => e.k==="g" ? "G" : e.k==="r" ? (e.b===undefined ? "N" : e.b) : "N";
+  function label(e){ return e.k==="grp" ? `Gruppe (${pers(e)})` : (e.k==="r" ? (e.nm||NAME.r) : NAME[e.k]); }
+  function eur(v){ return (Math.round(v*100)/100).toLocaleString("de-DE",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+" €"; }
   function save(){
     try{ localStorage.setItem(KEY, JSON.stringify(S)); }
     catch(e){ toast("Achtung: Speichern fehlgeschlagen!"); }
@@ -332,23 +409,37 @@
   KINDS.forEach(({k,name})=>{
     const el = document.createElement("div");
     el.className = "counter";
-    el.innerHTML = `<div class="head"><span class="name">${name}</span><span class="cnt" id="c_${k}">0</span></div>
+    el.innerHTML = `<div class="head"><span class="name">${name}<span class="price" id="p_${k}"></span></span><span class="cnt" id="c_${k}">0</span></div>
                     <button class="plus" data-k="${k}" aria-label="${name} plus eins"><span class="plusSign">+</span></button>`;
     counters.appendChild(el);
   });
+  const extras=document.createElement("div"); extras.className="extras"; extras.id="extras";
+  extras.innerHTML = `<div class="extra" id="ex_grp"><button class="plus" data-k="grp" aria-label="Gruppenticket"><span class="plusSign">+</span></button>
+      <span class="name" id="n_grp">Gruppe</span><span class="cnt" id="c_grp">0</span></div>
+    <div class="extra" id="ex_r"><button class="plus" data-k="r" aria-label="Reserve"><span class="plusSign">+</span></button>
+      <span class="name" id="n_r">Reserve</span><span class="cnt" id="c_r">0</span></div>`;
+  counters.appendChild(extras);
 
-  function counts(){
-    const c = {m:0,f:0,g:0};
-    S.events.forEach(e=>{ c[e.k]++; });
+  function counts(evs){
+    const c = {m:0,f:0,g:0,grp:0,r:0};
+    (evs||S.events).forEach(e=>{ c[e.k]=(c[e.k]||0)+pers(e); });
+    c.sum=c.m+c.f+c.g+c.grp+c.r;
     return c;
   }
   function fmtTime(ts){ return new Date(ts).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"}); }
   function render(){
     const c = counts();
-    $("totalNum").textContent = c.m + c.f + c.g;
-    KINDS.forEach(({k})=> $("c_"+k).textContent = c[k]);
+    $("totalNum").textContent = c.sum;
+    ["m","f","g","grp","r"].forEach(k=> $("c_"+k).textContent = c[k]);
+    KINDS.forEach(({k})=>{ $("p_"+k).textContent = eur(S.prices[k]); });
+    $("n_grp").innerHTML = `Gruppe ${S.grpN} P. <span class="price">${eur(S.prices.grp)}</span>`;
+    NAME.r = S.resName || "Reserve";
+    $("n_r").innerHTML = `${esc(NAME.r)} <span class="price">${eur(S.prices.r)}</span>`;
+    $("ex_r").classList.toggle("hidden", !S.resName);
+    $("extras").classList.toggle("one", !S.resName);
+    renderKasse();
     const last = S.events[S.events.length-1];
-    $("lastInfo").textContent = last ? `Letzter: ${NAME[last.k]} um ${fmtTime(last.t)}` : "Noch kein Eintrag";
+    $("lastInfo").textContent = last ? `Letzter: ${label(last)} um ${fmtTime(last.t)}` : "Noch kein Eintrag";
     ["N","G"].forEach(t=>{ const v=S["bands"+t];
       $("bands"+t).textContent=v; $("bb"+t).className = v<=0 ? "empty" : v<=S.bandsWarn ? "low" : ""; });
     renderTg();
@@ -356,27 +447,65 @@
 
   counters.addEventListener("click", ev=>{
     const b = ev.target.closest(".plus"); if(!b) return;
-    S.events.push({k:b.dataset.k, t:Date.now()});
-    const bt = b.dataset.k==="g" ? "G" : "N", bn = BNAME[bt];
-    S["bands"+bt]--;
+    const k=b.dataset.k, now=Date.now();
+    const e={k, t:now};
+    if(k==="grp") e.n=S.grpN;
+    if(k==="r"){ e.b=S.resBand; e.nm=NAME.r; }
+    S.events.push(e);
+    useBands(bandOf(e), -pers(e));
+    cartAdd(now, S.prices[k]||0);
     save(); render();
-    const left=S["bands"+bt];
-    if(left===S.bandsWarn && S.bandsWarn>0) tgSend(`🎟️ ${bn} werden knapp: nur noch ${left} an der Kasse. Bitte neue bringen!`);
-    if(left===0) tgSend(`‼️ Keine ${bn} mehr an der Kasse! Bitte sofort neue bringen.`);
     b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
     const pp=document.createElement("span"); pp.className="pop"; pp.textContent="+1 ✓"; b.appendChild(pp);
     setTimeout(()=>{ pp.remove(); b.classList.remove("flash"); },700);
     try{ navigator.vibrate && navigator.vibrate(40); }catch(e){}
-    toast("+1 " + NAME[b.dataset.k]);
+    toast((k==="grp" ? `+${pers(e)} ` : "+1 ") + label(e));
   });
+
+  function useBands(t, delta){
+    if(!t) return;
+    const key="bands"+t, before=S[key]; S[key]+=delta; const left=S[key], bn=BNAME[t];
+    if(delta<0 && S.bandsWarn>0 && before>S.bandsWarn && left<=S.bandsWarn && left>0) tgSend(`🎟️ ${bn} werden knapp: nur noch ${left} an der Kasse. Bitte neue bringen!`);
+    if(delta<0 && before>0 && left<=0) tgSend(`‼️ Keine ${bn} mehr an der Kasse! Bitte sofort neue bringen.`);
+  }
+  function esc(t){ return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+  /* ---------- Kassenrechner (speichert keinen Umsatz) ---------- */
+  let cart=[], given=0, cartLast=0;
+  function cartSum(){ return cart.reduce((a,x)=>a+x.p,0); }
+  function cartAdd(t,p){
+    if(cart.length && Date.now()-cartLast>120000){ cart=[]; given=0; }
+    cart.push({t,p}); cartLast=Date.now();
+  }
+  function renderKasse(){
+    const sum=cartSum();
+    $("paySum").textContent = eur(sum);
+    $("kasse").classList.toggle("idle", !cart.length);
+    const ch=$("chgSum");
+    if(!given){ ch.textContent="–"; ch.className=""; $("givenInfo").textContent="Gegeben: –"; return; }
+    $("givenInfo").textContent="Gegeben: "+eur(given);
+    if(given>=sum){ ch.textContent=eur(given-sum); ch.className=""; }
+    else { ch.textContent="Fehlt "+eur(sum-given); ch.className="miss"; }
+  }
+  $("notes").addEventListener("click", e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    if(!cart.length){ toast("Erst Gäste antippen"); return; }
+    given = b.dataset.v==="exact" ? cartSum() : given + Number(b.dataset.v);
+    cartLast=Date.now(); renderKasse();
+  });
+  $("nextBtn").addEventListener("click", ()=>{ cart=[]; given=0; renderKasse(); toast("Nächster Gast"); });
+  $("givenInfo").addEventListener("click", ()=>{ given=0; renderKasse(); });
 
   /* Letzten zurück */
   $("undoBtn").addEventListener("click", ()=>{
     const last = S.events[S.events.length-1];
     if(!last){ toast("Nichts zum Zurücknehmen"); return; }
-    ask({title:"Letzten zurücknehmen?", text:`${NAME[last.k]} von ${fmtTime(last.t)} wird entfernt.`, ok:"Ja, zurück"})
-      .then(r=>{ if(!r) return; const x=S.events.pop(); S.undos=S.undos||[]; S.undos.push({k:x.k, t:x.t, u:Date.now()}); S[x.k==="g"?"bandsG":"bandsN"]++; save(); render(); toast("Zurückgenommen");
-        tgSend(`↶ ${clock()} Uhr zurückgenommen: ${NAME[x.k]} von ${clock(x.t)} Uhr (heute ${S.undos.length}x)`, "me"); });
+    ask({title:"Letzten zurücknehmen?", text:`${label(last)} von ${fmtTime(last.t)} wird entfernt.`, ok:"Ja, zurück"})
+      .then(r=>{ if(!r) return; const x=S.events.pop(); S.undos=S.undos||[];
+        S.undos.push(Object.assign({}, x, {u:Date.now()})); useBands(bandOf(x), pers(x));
+        const ci=cart.findIndex(c=>c.t===x.t); if(ci>=0) cart.splice(ci,1);
+        save(); render(); toast("Zurückgenommen");
+        tgSend(`↶ ${clock()} Uhr zurückgenommen: ${label(x)} von ${clock(x.t)} Uhr (heute ${S.undos.length}x)`, "me"); });
   });
 
   /* Gesamtzahl aufdecken: lang drücken */
@@ -419,12 +548,12 @@
     events.forEach(e=>{
       const d = new Date(e.t); d.setMinutes(0,0,0);
       const key = d.getTime();
-      if(!map.has(key)) map.set(key,{m:0,f:0,g:0});
-      map.get(key)[e.k]++;
+      if(!map.has(key)) map.set(key,{m:0,f:0,g:0,grp:0,r:0});
+      map.get(key)[e.k]+=pers(e);
     });
     return [...map.entries()].sort((a,b)=>a[0]-b[0]).map(([t,c])=>{
       const h = new Date(t).getHours();
-      return {label:`${String(h).padStart(2,"0")}–${String((h+1)%24).padStart(2,"0")} Uhr`, ...c, sum:c.m+c.f+c.g};
+      return {label:`${String(h).padStart(2,"0")}–${String((h+1)%24).padStart(2,"0")} Uhr`, ...c, sum:c.m+c.f+c.g+c.grp+c.r};
     });
   }
   function renderHourly(){
@@ -432,9 +561,10 @@
     if(!rows.length){ $("hourly").innerHTML = '<p class="muted">Noch keine Einträge.</p>'; return; }
     const max = Math.max(...rows.map(r=>r.sum));
     const c = counts();
-    let h = '<table><thead><tr><th>Stunde</th><th>Männer</th><th>Frauen</th><th>Gästeliste</th><th>Gesamt</th><th></th></tr></thead><tbody>';
-    rows.forEach(r=>{ h += `<tr><td>${r.label}</td><td>${r.m}</td><td>${r.f}</td><td>${r.g}</td><td>${r.sum}</td><td style="width:22%"><span class="bar" style="width:${Math.max(4,Math.round(r.sum/max*100))}%"></span></td></tr>`; });
-    h += `</tbody><tfoot><tr><td>Summe</td><td>${c.m}</td><td>${c.f}</td><td>${c.g}</td><td>${c.m+c.f+c.g}</td><td></td></tr></tfoot></table>`;
+    const showR = c.r>0;
+    let h = `<table><thead><tr><th>Stunde</th><th>Männer</th><th>Frauen</th><th>Gästeliste</th><th>Gruppe</th>${showR?`<th>${esc(NAME.r)}</th>`:""}<th>Gesamt</th><th></th></tr></thead><tbody>`;
+    rows.forEach(r=>{ h += `<tr><td>${r.label}</td><td>${r.m}</td><td>${r.f}</td><td>${r.g}</td><td>${r.grp}</td>${showR?`<td>${r.r}</td>`:""}<td>${r.sum}</td><td style="width:18%"><span class="bar" style="width:${Math.max(4,Math.round(r.sum/max*100))}%"></span></td></tr>`; });
+    h += `</tbody><tfoot><tr><td>Summe</td><td>${c.m}</td><td>${c.f}</td><td>${c.g}</td><td>${c.grp}</td>${showR?`<td>${c.r}</td>`:""}<td>${c.sum}</td><td></td></tr></tfoot></table>`;
     const first = S.events[0], last = S.events[S.events.length-1];
     h += `<p class="muted" style="margin-top:10px">Erster Gast ${fmtTime(first.t)}, letzter ${fmtTime(last.t)}.</p>`;
     $("hourly").innerHTML = h;
@@ -442,15 +572,15 @@
 
   /* ---------- Export ---------- */
   function csv(events, undos){
-    const out = ["Nr;Datum;Uhrzeit;Art"];
+    const out = ["Nr;Datum;Uhrzeit;Art;Personen"];
     events.forEach((e,i)=>{ const d=new Date(e.t);
-      out.push(`${i+1};${d.toLocaleDateString("de-DE")};${fmtTime(e.t)};${NAME[e.k]}`); });
-    out.push("", "Stunde;Männer;Frauen;Gästeliste;Gesamt");
-    hourly(events).forEach(r=>out.push(`${r.label};${r.m};${r.f};${r.g};${r.sum}`));
-    const c = {m:0,f:0,g:0}; events.forEach(e=>c[e.k]++);
-    out.push(`Summe;${c.m};${c.f};${c.g};${c.m+c.f+c.g}`);
+      out.push(`${i+1};${d.toLocaleDateString("de-DE")};${fmtTime(e.t)};${label(e)};${pers(e)}`); });
+    out.push("", "Stunde;Männer;Frauen;Gästeliste;Gruppe;Reserve;Gesamt");
+    hourly(events).forEach(r=>out.push(`${r.label};${r.m};${r.f};${r.g};${r.grp};${r.r};${r.sum}`));
+    const c = counts(events);
+    out.push(`Summe;${c.m};${c.f};${c.g};${c.grp};${c.r};${c.sum}`);
     out.push("", `Zurückgenommen (${(undos||[]).length});;;`, "Zurück um;Art;Gezählt um;");
-    (undos||[]).forEach(x=>out.push(`${fmtTime(x.u)};${NAME[x.k]};${fmtTime(x.t)};`));
+    (undos||[]).forEach(x=>out.push(`${fmtTime(x.u)};${label(x)};${fmtTime(x.t)};`));
     return "﻿" + out.join("\r\n");
   }
   function fileName(events){
@@ -545,12 +675,13 @@
     const u=(S.undos||[]).slice().reverse();
     $("undoTitle").textContent = `Zurückgenommen (${u.length})`;
     $("undoList").innerHTML = u.length ? '<table><thead><tr><th>Zurück um</th><th>Art</th><th>Gezählt um</th></tr></thead><tbody>' +
-      u.map(x=>`<tr><td>${fmtTime(x.u)}</td><td>${NAME[x.k]}</td><td>${fmtTime(x.t)}</td></tr>`).join("") + '</tbody></table>'
+      u.map(x=>`<tr><td>${fmtTime(x.u)}</td><td>${esc(label(x))}</td><td>${fmtTime(x.t)}</td></tr>`).join("") + '</tbody></table>'
       : '<p class="muted">Noch nichts zurückgenommen.</p>';
   }
   function renderAll(){ renderHourly(); renderBackups(); renderUndos();
     $("revealAll").checked = !!S.revealAll; $("revealSec").value = String(S.revealSec||4);
-    $("startN").value=S.startN; $("startG").value=S.startG; $("bandsWarn").value=S.bandsWarn;
+    const dz=v=>String(v).replace(".",","); $("prM").value=dz(S.prices.m); $("prF").value=dz(S.prices.f); $("prG").value=dz(S.prices.g); $("prGrp").value=dz(S.prices.grp); $("prRes").value=dz(S.prices.r);
+    $("grpN").value=S.grpN; $("resName").value=S.resName; $("resBand").value=S.resBand; $("startN").value=S.startN; $("startG").value=S.startG; $("bandsWarn").value=S.bandsWarn;
     $("tgToken").value=S.tgToken; $("tgChat").value=S.tgChat; $("tgOverview").checked=!!S.tgOverview; $("tgMe").value=S.tgMe||""; }
   $("openSettings").addEventListener("click", ()=>{ renderAll(); $("settings").classList.add("open"); });
   $("closeSettings").addEventListener("click", ()=>$("settings").classList.remove("open"));
@@ -573,6 +704,16 @@
       if(isNaN(v)||v<0){ toast("Bitte eine Zahl eintragen"); e.target.value=S[key]; return; }
       S[key]=v; save(); render(); toast("Gespeichert"); });
   });
+
+  /* Preise */
+  const num = v => { const x=parseFloat(String(v).replace(",",".")); return isNaN(x)||x<0 ? null : x; };
+  [["prM","m"],["prF","f"],["prG","g"],["prGrp","grp"],["prRes","r"]].forEach(([id,k])=>{
+    $(id).addEventListener("change", e=>{ const v=num(e.target.value); if(v===null){ toast("Bitte einen Betrag eintragen"); e.target.value=String(S.prices[k]).replace(".",","); return; }
+      S.prices[k]=v; save(); render(); toast("Preis gespeichert"); });
+  });
+  $("grpN").addEventListener("change", e=>{ const v=parseInt(e.target.value,10); if(!(v>=2)){ toast("Mindestens 2 Personen"); e.target.value=S.grpN; return; } S.grpN=v; save(); render(); toast("Gespeichert"); });
+  $("resName").addEventListener("change", e=>{ S.resName=e.target.value.trim().slice(0,24); save(); render(); toast(S.resName ? "Reserve-Knopf aktiv" : "Reserve-Knopf ausgeblendet"); });
+  $("resBand").addEventListener("change", e=>{ S.resBand=e.target.value; save(); toast("Gespeichert"); });
 
   /* ---------- Telegram ---------- */
   const API = () => `https://api.telegram.org/bot${S.tgToken.trim()}/`;
@@ -647,9 +788,9 @@
   });
 
   function overviewText(){
-    const c=counts(), tot=c.m+c.f+c.g, since=Date.now()-30*60000;
-    const recent=S.events.filter(e=>e.t>=since).length;
-    return `📊 Stand ${clock()} Uhr: ${tot} Gäste\nMänner ${c.m} · Frauen ${c.f} · Gästeliste ${c.g}\n+${recent} in den letzten 30 Min\nBänder übrig: normal ${S.bandsN} · Gästeliste ${S.bandsG}`;
+    const c=counts(), tot=c.sum, since=Date.now()-30*60000;
+    const recent=S.events.filter(e=>e.t>=since).reduce((a,e)=>a+pers(e),0);
+    return `📊 Stand ${clock()} Uhr: ${tot} Gäste\nMänner ${c.m} · Frauen ${c.f} · Gästeliste ${c.g} · Gruppe ${c.grp}${c.r?` · ${NAME.r} ${c.r}`:""}\n+${recent} in den letzten 30 Min\nBänder übrig: normal ${S.bandsN} · Gästeliste ${S.bandsG}`;
   }
   $("tgNow").addEventListener("click", ()=>{ if(!String(S.tgMe).trim()){ toast("Erst „Mich finden“ tippen"); return; } tgSend(overviewText(),"me"); toast("Stand gesendet"); });
   function slotNow(){ return Math.floor(Date.now()/(30*60000)); }
@@ -657,7 +798,7 @@
   setInterval(()=>{
     const sl=slotNow(); if(sl===S.lastSlot) return;
     S.lastSlot=sl; save();
-    const tot=S.events.length;
+    const tot=counts().sum;
     if(!S.tgOverview || !tgReady() || !String(S.tgMe).trim() || !tot || tot===S.lastOverviewTotal) return;
     S.lastOverviewTotal=tot; save(); tgSend(overviewText(),"me");
   }, 15000);
