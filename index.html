@@ -71,7 +71,14 @@
   .counter .cnt{font-size:34px;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;transition:color .25s}
   .plus{flex:1;min-height:160px;border-radius:18px;background:var(--petrol);color:#fff;font-size:96px;font-weight:300;line-height:1;
         display:flex;align-items:center;justify-content:center;transition:transform .06s,background .06s}
-  .plus:active,.plus.flash{background:var(--petrol-press);transform:scale(.985)}
+  .plus{position:relative;overflow:hidden}
+  .plus:active{transform:scale(.97)}
+  .plus.flash{animation:hit .45s ease-out}
+  @keyframes hit{0%{background:#e9fbfb;transform:scale(.94)}35%{background:#5fd3d3;transform:scale(1.01)}100%{background:var(--petrol);transform:scale(1)}}
+  .pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:64px;font-weight:800;color:#fff;
+       pointer-events:none;animation:pop .7s ease-out forwards;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
+  .plus.flash .plusSign{opacity:0}
 
   /* Fuß */
   .bottom{display:flex;justify-content:space-between;align-items:center;color:#4a4a4a;font-size:14px}
@@ -105,6 +112,7 @@
     .dialog{padding:18px}
     .refill{grid-template-columns:1fr 1fr 1fr}
     .refill span{grid-column:1 / -1}
+    .toast{bottom:auto;top:max(10px,env(safe-area-inset-top))}
   }
 
   /* Dialoge und Einstellungen */
@@ -312,7 +320,7 @@
     const el = document.createElement("div");
     el.className = "counter";
     el.innerHTML = `<div class="head"><span class="name">${name}</span><span class="cnt" id="c_${k}">0</span></div>
-                    <button class="plus" data-k="${k}" aria-label="${name} plus eins">+</button>`;
+                    <button class="plus" data-k="${k}" aria-label="${name} plus eins"><span class="plusSign">+</span></button>`;
     counters.appendChild(el);
   });
 
@@ -342,7 +350,10 @@
     const left=S["bands"+bt];
     if(left===S.bandsWarn && S.bandsWarn>0) tgSend(`🎟️ ${bn} werden knapp: nur noch ${left} an der Kasse. Bitte neue bringen!`);
     if(left===0) tgSend(`‼️ Keine ${bn} mehr an der Kasse! Bitte sofort neue bringen.`);
-    b.classList.add("flash"); setTimeout(()=>b.classList.remove("flash"),120);
+    b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
+    const pp=document.createElement("span"); pp.className="pop"; pp.textContent="+1 ✓"; b.appendChild(pp);
+    setTimeout(()=>{ pp.remove(); b.classList.remove("flash"); },700);
+    try{ navigator.vibrate && navigator.vibrate(40); }catch(e){}
     toast("+1 " + NAME[b.dataset.k]);
   });
 
