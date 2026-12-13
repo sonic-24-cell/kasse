@@ -113,6 +113,15 @@
     .refill{grid-template-columns:1fr 1fr 1fr}
     .refill span{grid-column:1 / -1}
     .toast{bottom:auto;top:max(10px,env(safe-area-inset-top))}
+    .grid2>div{min-width:0}
+    .sheet{padding-left:12px;padding-right:12px}
+    .card{padding:14px}
+    table{font-size:13px}
+    th,td{padding:7px 3px}
+    th{white-space:normal;font-size:11px}
+    .card{overflow-x:auto}
+    #hourly td:last-child,#hourly th:last-child{display:none}
+    .sheet h2{font-size:22px}
   }
 
   /* Dialoge und Einstellungen */
@@ -147,6 +156,10 @@
   .btn{display:block;width:100%;padding:15px;border-radius:14px;background:#1c1c1c;font-size:17px;margin-bottom:10px;text-align:center}
   .btn.petrol{background:var(--petrol);color:#fff}
   .btn.danger{background:#2a1210;color:#ff9a87;border:1px solid #4a1f1a}
+  .btn.hold{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+  .btn.hold .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#7a2a1f}
+  .btn.hold.holding .fill{width:100%;transition:width 3s linear}
+  .btn.hold .lbl{position:relative}
   .muted{color:#777;font-size:14px;line-height:1.45}
   .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-size:16px}
   .switch input{width:26px;height:26px}
@@ -197,6 +210,12 @@
       </div>
     </div>
     <div>
+      <div class="card" style="margin-bottom:18px">
+        <h4>Neuer Abend: Zählung auf 0</h4>
+        <button class="btn danger hold" id="resetBtn"><span class="fill"></span><span class="lbl">3 Sek. gedrückt halten zum Zurücksetzen</span></button>
+        <p class="muted">Danach kommt noch die PIN und eine letzte Rückfrage. Vorher wird die Zählung automatisch gesichert: als Datei und zusätzlich auf diesem Gerät.</p>
+        <div class="backups" id="backups"></div>
+      </div>
       <div class="card">
         <h4>Einlassbänder</h4>
         <div class="field">Start normale Bänder<input id="startN" type="number" inputmode="numeric"></div>
@@ -236,12 +255,6 @@
       <div class="card" style="margin-top:18px">
         <h4>PIN</h4>
         <button class="btn" id="changePinBtn">PIN ändern</button>
-      </div>
-      <div class="card" style="margin-top:18px">
-        <h4>Zählung zurücksetzen</h4>
-        <button class="btn danger" id="resetBtn">Auf 0 setzen (mit PIN)</button>
-        <p class="muted">Vorher wird die Zählung automatisch gesichert: als Datei und zusätzlich hier auf dem iPad.</p>
-        <div class="backups" id="backups"></div>
       </div>
     </div>
   </div>
@@ -490,7 +503,17 @@
   }
 
   /* ---------- Zurücksetzen ---------- */
-  $("resetBtn").addEventListener("click", async ()=>{
+  (function(){
+    const rb=$("resetBtn"); let ht=null;
+    const start=e=>{ e.preventDefault(); rb.classList.add("holding"); rb.querySelector(".lbl").textContent="Weiter halten …";
+      ht=setTimeout(()=>{ stop(); doReset(); },3000); };
+    const stop=()=>{ clearTimeout(ht); rb.classList.remove("holding"); rb.querySelector(".lbl").textContent="3 Sek. gedrückt halten zum Zurücksetzen"; };
+    rb.addEventListener("pointerdown",start);
+    ["pointerup","pointercancel","pointerleave"].forEach(t=>rb.addEventListener(t,stop));
+    rb.addEventListener("contextmenu",e=>e.preventDefault());
+    rb.addEventListener("click",()=>{ if(!rb.classList.contains("holding")) toast("Gedrückt halten, nicht nur tippen"); });
+  })();
+  async function doReset(){
     const p = await ask({title:"PIN eingeben", text:"Zum Zurücksetzen bitte die PIN eingeben.", ok:"Weiter", pin:true});
     if(p===false) return;
     if(p !== S.pin){ toast("PIN falsch"); return; }
@@ -501,7 +524,7 @@
     if(evs.length) await exportFile(evs, uds);
     S.events = []; S.undos = []; S.bandsN = S.startN; S.bandsG = S.startG; S.lastOverviewTotal = null; save(); render(); renderAll();
     toast("Zurückgesetzt, Sicherung liegt in den Einstellungen");
-  });
+  }
 
   /* ---------- PIN ändern ---------- */
   $("changePinBtn").addEventListener("click", async ()=>{
