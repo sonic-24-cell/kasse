@@ -1,5 +1,5 @@
 // Offline-Speicher für den Einlass-Zähler
-const CACHE = "einlass-v1";
+const CACHE = "einlass-v2";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "./index.html"])));
   self.skipWaiting();
