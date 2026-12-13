@@ -91,6 +91,11 @@
   .extra .pop{font-size:30px}
   .extra.hidden{display:none}
   .extras.one{grid-template-columns:1fr}
+  .morebtn{grid-column:1 / -1;justify-self:center;background:#0b1414;border:1px solid #173232;border-radius:14px;padding:10px 40px;font-size:19px;font-weight:600;color:#9cc9c9}
+  #moreOv .dialog{width:min(560px,100%);text-align:left;display:flex;flex-direction:column;gap:14px}
+  #moreOv h3{margin:0;font-size:20px}
+  #moreOv .extras,#moreOv .extras.one{display:flex;flex-direction:column;gap:14px}
+  #moreOv .moreClose{align-self:center;background:none;border:1px solid #333;color:#aaa;border-radius:12px;padding:10px 30px;font-size:17px}
 
   /* Kassenrechner */
   .kasse{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;background:#0b1414;border:1px solid #173232;border-radius:18px;padding:10px 14px;margin-bottom:10px}
@@ -444,7 +449,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       <span class="name" id="n_grp">Gruppe</span><span class="cnt" id="c_grp">0</span></div>
     <div class="extra" id="ex_r"><button class="plus" data-k="r" aria-label="Reserve"><span class="plusSign">+</span></button>
       <span class="name" id="n_r">Reserve</span><span class="cnt" id="c_r">0</span></div>`;
-  counters.appendChild(extras);
+  const moreBtn=document.createElement("button"); moreBtn.className="morebtn"; moreBtn.id="moreBtn";
+  moreBtn.textContent="Mehr …  (Gruppe / Reserve)";
+  counters.appendChild(moreBtn);
+  const moreOv=document.createElement("div"); moreOv.className="overlay"; moreOv.id="moreOv";
+  moreOv.innerHTML=`<div class="dialog"><h3>Weitere Tickets</h3></div>`;
+  document.body.appendChild(moreOv);
+  const moreBox=moreOv.querySelector(".dialog"); moreBox.appendChild(extras);
+  const moreClose=document.createElement("button"); moreClose.className="moreClose"; moreClose.textContent="Schließen";
+  moreBox.appendChild(moreClose);
+  moreBtn.onclick=()=>moreOv.classList.add("open");
+  moreClose.onclick=()=>moreOv.classList.remove("open");
+  moreOv.addEventListener("click",ev=>{ if(ev.target===moreOv) moreOv.classList.remove("open"); });
 
   function counts(evs){
     const c = {m:0,f:0,g:0,grp:0,r:0};
@@ -471,7 +487,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     renderTg();
   }
 
-  counters.addEventListener("click", ev=>{
+  function onPlus(ev){
     const b = ev.target.closest(".plus"); if(!b) return;
     const k=b.dataset.k, now=Date.now();
     const e={k, t:now};
@@ -486,7 +502,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     setTimeout(()=>{ pp.remove(); b.classList.remove("flash"); },700);
     try{ navigator.vibrate && navigator.vibrate(40); }catch(e){}
     toast((k==="grp" ? `+${pers(e)} ` : "+1 ") + label(e));
-  });
+    if(b.closest("#moreOv")) setTimeout(()=>moreOv.classList.remove("open"),600);
+  }
+  counters.addEventListener("click", onPlus);
+  extras.addEventListener("click", onPlus);
 
   function useBands(t, delta){
     if(!t) return;
