@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Einlass">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACPElEQVR42u3dwW3CQBCG0bDyba8UkCY5Wz7TZAqgiDSQC5bI/ON93z0SHh7jFULObc75Jf3VMALBITgEh+AQHIJDcAgOwSE4JDgEh+AQHIJDcAgOwSE4BIcEh+AQHIJDcAgOwSE4dLW28Nd33/drvwGv44h9bbfARzBcHkQXKFk4lmWRSSQFBxaBROpxYBFLZJDhPJ6Ig4zwKdXcVrBocYsZZFghKTjIaDQ9X58rA4e10WuGgww+inGQ0XGezhwqxWFtNJ2qzaE6HNZG39naHCrCYW20Xh7bmjP9eTze/ZPv59PmkOBQIQ4Hju7HDptDcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3Coa6HP5zjx/IzuLynw+R82h+AQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwaGsQn/s8+lfvvhnPDaH4BAcgkNwCA7BITgEhwSH4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh+AQHKd6HYf5/kOfm7PNITj0ftual73gwzbiNodjR98Dh9uKSnFYHn1na3OoFIfl0XSqNoeqcVgeHec5LnY9ZHS9rfDRa4bOHIrBYXk0mt64/BWScbrbnLPqau/77i1P/jiNBa+ZjB4HUj6S51N5W3GLCf/YpOBAJHCbZuFYnEjaTTYRx1JQkk9d6ThUmK/PBYfgEByCQ3AIDsEhOASH4JDgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASHuvYLIPlzKRgMEzoAAAAASUVORK5CYII=">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACPElEQVR42u3dwW3CQBCG0bDyba8UkCY5Wz7TZAqgiDSQC5bI/ON93z0SHh7jFULObc75Jf3VMALBITgEh+AQHIJDcAgOwSE4JDgEh+AQHIJDcAgOwSE4BIcEh+AQHIJDcAgOwSE4dLW28Nd33/drvwGv44h9bbfARzBcHkQXKFk4lmWRSSQFBxaBROpxYBFLZJDhPJ6Ig4zwKdXcVrBocYsZZFghKTjIaDQ9X58rA4e10WuGgww+inGQ0XGezhwqxWFtNJ2qzaE6HNZG39naHCrCYW20Xh7bmjP9eTze/ZPv59PmkOBQIQ4Hju7HDptDcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3Coa6HP5zjx/IzuLynw+R82h+AQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwaGsQn/s8+lfvvhnPDaH4BAcgkNwCA7BITgEhwSH4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh+AQHKd6HYf5/kOfm7PNITj0ftual73gwzbiNodjR98Dh9uKSnFYHn1na3OoFIfl0XSqNoeqcVgeHec5LnY9ZHS9rfDRa4bOHIrBYXk0mt64/BWScbrbnLPqau/77i1P/jiNBa+ZjB4HUj6S51N5W3GLCf/YpOBAJHCbZuFYnEjaTTYRx1JQkk9d6ThUmK/PBYfgEByCQ3AIDsEhOASH4JDgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASHuvYLIPlzKRgMEzoAAAAASUVORK5CYII=">
+<title>Einlass-Zähler</title>
+<style>
+  :root{
+    --bg:#000; --panel:#0c0c0c; --line:#1a1a1a;
+    --dim:#262626;        /* abgedunkelte Zahlen */
+    --label:#8a8a8a; --text:#e8e8e8;
+    --petrol:#1f8a8a; --petrol-press:#2fb0b0; --warn:#b3412f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;
+    padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+
+  /* Kopf mit Gesamtzahl */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:96px}
+  .total{flex:1;display:flex;align-items:baseline;gap:16px;padding:6px 18px;border-radius:18px;touch-action:none}
+  .total .lbl{color:var(--label);font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+  .total .num{font-size:76px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dim);transition:color .25s}
+  .total.hold{background:#0d1a1a}
+  .total .hint{color:#3a3a3a;font-size:13px;margin-left:auto}
+  .revealed .num,.revealed .cnt{color:#fff !important}
+  .undo{background:#141414;border:1px solid #2a2a2a;color:#bdbdbd;border-radius:14px;padding:14px 20px;font-size:17px;white-space:nowrap}
+  .undo:active{background:#222}
+
+  .topbtns{display:flex;gap:10px}
+  .problem{background:#0d1d1d;border:1px solid #1f8a8a;color:#bfe6e6;border-radius:14px;padding:14px 22px;font-size:17px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px}
+  .problem:active{background:#143030}
+  .problem .ic{font-size:18px}
+  .bands{display:flex;align-items:center;gap:10px;color:#6a6a6a;font-size:15px}
+  .bands b{color:#9a9a9a;font-variant-numeric:tabular-nums}
+  .low b{color:#f0b25a}
+  .empty b{color:#ff7a66}
+  .refill{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:10px;align-items:center;margin-bottom:14px;text-align:left}
+  .refill span{font-size:17px;color:#ccc;padding-right:6px}
+  .refill button{padding:16px 8px;border-radius:12px;background:#1c1c1c;font-size:18px}
+  .refill button:active{background:#2a2a2a}
+  .smallbtn{background:#141414;border:1px solid #2a2a2a;color:#bdbdbd;border-radius:12px;padding:9px 14px;font-size:15px}
+  .smallbtn:active{background:#222}
+  .tgstate{color:#3e3e3e;font-size:13px}
+  .tgstate.wait{color:#f0b25a}
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .cats button{padding:18px 10px;border-radius:14px;background:#1c1c1c;font-size:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .cats button .e{font-size:30px}
+  .cats button:last-child{grid-column:1 / -1}
+  .cats button:active{background:#2a2a2a}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:15px;color:#aaa}
+  .field input{font-size:16px;padding:10px;border-radius:10px;border:1px solid #333;background:#000;color:#fff;-webkit-user-select:text;user-select:text}
+  .inline{display:flex;gap:10px}
+  .inline .btn{margin-bottom:0}
+
+  /* Zähler */
+  .counters{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:14px 0}
+  .counter{display:flex;flex-direction:column;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;gap:12px;min-height:0}
+  .counter .head{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px}
+  .counter .name{font-size:26px;font-weight:600;color:var(--text)}
+  .counter .cnt{font-size:34px;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;transition:color .25s}
+  .plus{flex:1;min-height:160px;border-radius:18px;background:var(--petrol);color:#fff;font-size:96px;font-weight:300;line-height:1;
+        display:flex;align-items:center;justify-content:center;transition:transform .06s,background .06s}
+  .plus:active,.plus.flash{background:var(--petrol-press);transform:scale(.985)}
+
+  /* Fuß */
+  .bottom{display:flex;justify-content:space-between;align-items:center;color:#4a4a4a;font-size:14px}
+  .settings-btn{background:transparent;color:#7a7a7a;font-size:17px;padding:10px 14px;border-radius:12px}
+  .settings-btn:active{background:#141414}
+  .toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#111;border:1px solid #222;color:#666;
+         padding:8px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+
+  @media (orientation:portrait){
+    .counters{grid-template-columns:1fr}
+    .plus{min-height:110px;font-size:72px}
+  }
+
+  /* Dialoge und Einstellungen */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .overlay.open{display:flex}
+  .dialog{background:#121212;border:1px solid #2a2a2a;border-radius:20px;padding:24px;width:min(460px,100%);text-align:center}
+  .dialog h3{margin:0 0 10px;font-size:22px}
+  .dialog p{margin:0 0 18px;color:#aaa;font-size:17px;line-height:1.4}
+  .row{display:flex;gap:12px}
+  .row button{flex:1;padding:16px;border-radius:14px;font-size:18px;background:#1e1e1e}
+  .row .ok{background:var(--petrol);color:#fff}
+  .row .danger{background:var(--warn);color:#fff}
+  .pin{font-size:32px;letter-spacing:.4em;text-align:center;width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#000;color:#fff;margin-bottom:16px;-webkit-user-select:text;user-select:text}
+  .err{color:#e06a55;min-height:22px;font-size:15px;margin:-8px 0 10px}
+
+  .sheet{position:fixed;inset:0;background:#070707;z-index:10;display:none;flex-direction:column;
+         padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:auto;-webkit-user-select:text;user-select:text}
+  .sheet.open{display:flex}
+  .sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .sheet h2{margin:0;font-size:26px}
+  .close{background:#1e1e1e;padding:12px 20px;border-radius:12px;font-size:17px}
+  .grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+  @media (orientation:portrait){.grid2{grid-template-columns:1fr}}
+  .card{background:#0f0f0f;border:1px solid #1f1f1f;border-radius:16px;padding:18px}
+  .card h4{margin:0 0 12px;font-size:18px;color:#cfcfcf}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
+  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #1c1c1c}
+  th:first-child,td:first-child{text-align:left}
+  th{color:#888;font-weight:500}
+  tfoot td{font-weight:700;color:#fff;border-bottom:0}
+  .bar{display:inline-block;height:8px;border-radius:4px;background:var(--petrol);vertical-align:middle}
+  .btn{display:block;width:100%;padding:15px;border-radius:14px;background:#1c1c1c;font-size:17px;margin-bottom:10px;text-align:center}
+  .btn.petrol{background:var(--petrol);color:#fff}
+  .btn.danger{background:#2a1210;color:#ff9a87;border:1px solid #4a1f1a}
+  .muted{color:#777;font-size:14px;line-height:1.45}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-size:16px}
+  .switch input{width:26px;height:26px}
+  .backups div{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1c1c1c;font-size:15px}
+  .backups button{background:#1e1e1e;padding:8px 12px;border-radius:10px;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="total" id="total">
+    <span class="lbl">Gesamt</span>
+    <span class="num" id="totalNum">0</span>
+    <span class="hint">lang drücken</span>
+  </div>
+  <div class="topbtns">
+    <button class="problem" id="problemBtn"><span class="ic">🔔</span>Team rufen</button>
+    <button class="undo" id="undoBtn">↶ Letzten zurück</button>
+  </div>
+</div>
+
+<div class="counters" id="counters"></div>
+
+<div class="bottom">
+  <span id="lastInfo">Noch kein Eintrag</span>
+  <span class="bands">Bänder: <span id="bbN">Normal <b id="bandsN">0</b></span> · <span id="bbG">Gästeliste <b id="bandsG">0</b></span> <button class="smallbtn" id="refillBtn">Bänder nachlegen</button></span>
+  <span><span class="tgstate" id="tgState"></span>
+  <button class="settings-btn" id="openSettings">⚙︎ Einstellungen</button></span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Einstellungen -->
+<div class="sheet" id="settings">
+  <header>
+    <h2>Einstellungen</h2>
+    <button class="close" id="closeSettings">Fertig</button>
+  </header>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h4>Gäste pro Stunde</h4>
+        <div id="hourly"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h4 id="undoTitle">Zurückgenommen</h4>
+        <div id="undoList"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h4>Einlassbänder</h4>
+        <div class="field">Start normale Bänder<input id="startN" type="number" inputmode="numeric"></div>
+        <div class="field">Start Gästeliste-Bänder<input id="startG" type="number" inputmode="numeric"></div>
+        <div class="field">Warnen, wenn noch übrig<input id="bandsWarn" type="number" inputmode="numeric"></div>
+        <p class="muted">Der Startbestand gilt ab dem nächsten Zurücksetzen. Nachlegen geht unten auf dem Hauptbildschirm.</p>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h4>Telegram</h4>
+        <div class="field">Bot-Token (von BotFather)<input id="tgToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456:ABC..."></div>
+        <div class="field">Gruppen-ID<input id="tgChat" autocomplete="off" placeholder="wird automatisch gefunden"></div>
+        <div class="inline">
+          <button class="btn" id="tgFind">Gruppe finden</button>
+          <button class="btn petrol" id="tgTest">Testnachricht</button>
+        </div>
+        <p class="muted" id="tgInfo" style="margin-top:10px"></p>
+        <h4 style="margin-top:16px">Übersicht nur an dich</h4>
+        <div class="field">Deine private Chat-ID<input id="tgMe" autocomplete="off" placeholder="wird automatisch gefunden"></div>
+        <button class="btn" id="tgFindMe">Mich finden</button>
+        <p class="muted">Dafür schreibst du dem Bot einmal privat /start und tippst dann „Mich finden“. Die anderen in der Gruppe bekommen die Übersicht nicht.</p>
+        <label class="switch"><span>Übersicht alle 30 Minuten an mich senden</span><input type="checkbox" id="tgOverview"></label>
+        <button class="btn" id="tgNow">Stand jetzt senden</button>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h4>Export</h4>
+        <button class="btn petrol" id="exportBtn">Zählung als Datei (CSV) sichern</button>
+        <p class="muted">Enthält jeden Eintrag mit Uhrzeit und die Übersicht pro Stunde. Öffnet sich mit Numbers oder Excel.</p>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h4>Anzeige</h4>
+        <label class="switch"><span>Beim langen Drücken auch die Einzelzahlen zeigen</span><input type="checkbox" id="revealAll"></label>
+        <label class="switch"><span>Aufdecken für (Sekunden)</span>
+          <select id="revealSec" style="font-size:16px;padding:6px;border-radius:8px;background:#000;color:#fff;border:1px solid #333">
+            <option>2</option><option>3</option><option>4</option><option>5</option><option>8</option>
+          </select></label>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h4>PIN</h4>
+        <button class="btn" id="changePinBtn">PIN ändern</button>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h4>Zählung zurücksetzen</h4>
+        <button class="btn danger" id="resetBtn">Auf 0 setzen (mit PIN)</button>
+        <p class="muted">Vorher wird die Zählung automatisch gesichert: als Datei und zusätzlich hier auf dem iPad.</p>
+        <div class="backups" id="backups"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bänder nachlegen -->
+<div class="overlay" id="refillOverlay">
+  <div class="dialog">
+    <h3>Bänder nachlegen</h3>
+    <p>Welche Sorte und wie viele?</p>
+    <div class="refill" id="refillGrid">
+      <span>Normal</span><button data-t="N" data-n="10">+10</button><button data-t="N" data-n="20">+20</button><button data-t="N" data-n="50">+50</button>
+      <span>Gästeliste</span><button data-t="G" data-n="10">+10</button><button data-t="G" data-n="20">+20</button><button data-t="G" data-n="50">+50</button>
+    </div>
+    <div class="row"><button id="refillCancel">Abbrechen</button></div>
+  </div>
+</div>
+
+<!-- Problem melden -->
+<div class="overlay" id="probOverlay">
+  <div class="dialog">
+    <h3>Wen oder was brauchst du?</h3>
+    <p>Geht sofort an die Telegram-Gruppe.</p>
+    <div class="cats" id="cats"></div>
+    <div class="row"><button id="probCancel">Abbrechen</button></div>
+  </div>
+</div>
+
+<!-- Dialog -->
+<div class="overlay" id="overlay">
+  <div class="dialog">
+    <h3 id="dTitle"></h3>
+    <p id="dText"></p>
+    <input class="pin" id="dPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" style="display:none">
+    <div class="err" id="dErr" style="display:none"></div>
+    <div class="row">
+      <button id="dCancel">Abbrechen</button>
+      <button class="ok" id="dOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const KEY = "einlassZaehler.v1";
+  const KINDS = [
+    {k:"m", name:"Männer"},
+    {k:"f", name:"Frauen"},
+    {k:"g", name:"Gästeliste"}
+  ];
+  const BNAME = {N:"normalen Bänder", G:"Gästeliste-Bänder"};
+  const NAME = Object.fromEntries(KINDS.map(x=>[x.k,x.name]));
+
+  /* ---------- Speichern ---------- */
+  function load(){
+    try{
+      const s = JSON.parse(localStorage.getItem(KEY)||"null");
+      if(s && Array.isArray(s.events)) return Object.assign(defaults(), s);
+    }catch(e){}
+    return defaults();
+  }
+  function defaults(){ return {events:[], undos:[], pin:"1234", revealAll:false, revealSec:4, backups:[],
+    bandsN:50, bandsG:20, startN:50, startG:20, bandsWarn:10,
+    tgToken:"", tgChat:"", tgMe:"", tgOverview:true, queue:[], lastSlot:null, lastOverviewTotal:null}; }
+  let S = load();
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch(e){ toast("Achtung: Speichern fehlgeschlagen!"); }
+  }
+
+  /* ---------- Hauptbildschirm ---------- */
+  const $ = id => document.getElementById(id);
+  const counters = $("counters");
+  KINDS.forEach(({k,name})=>{
+    const el = document.createElement("div");
+    el.className = "counter";
+    el.innerHTML = `<div class="head"><span class="name">${name}</span><span class="cnt" id="c_${k}">0</span></div>
+                    <button class="plus" data-k="${k}" aria-label="${name} plus eins">+</button>`;
+    counters.appendChild(el);
+  });
+
+  function counts(){
+    const c = {m:0,f:0,g:0};
+    S.events.forEach(e=>{ c[e.k]++; });
+    return c;
+  }
+  function fmtTime(ts){ return new Date(ts).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"}); }
+  function render(){
+    const c = counts();
+    $("totalNum").textContent = c.m + c.f + c.g;
+    KINDS.forEach(({k})=> $("c_"+k).textContent = c[k]);
+    const last = S.events[S.events.length-1];
+    $("lastInfo").textContent = last ? `Letzter: ${NAME[last.k]} um ${fmtTime(last.t)}` : "Noch kein Eintrag";
+    ["N","G"].forEach(t=>{ const v=S["bands"+t];
+      $("bands"+t).textContent=v; $("bb"+t).className = v<=0 ? "empty" : v<=S.bandsWarn ? "low" : ""; });
+    renderTg();
+  }
+
+  counters.addEventListener("click", ev=>{
+    const b = ev.target.closest(".plus"); if(!b) return;
+    S.events.push({k:b.dataset.k, t:Date.now()});
+    const bt = b.dataset.k==="g" ? "G" : "N", bn = BNAME[bt];
+    S["bands"+bt]--;
+    save(); render();
+    const left=S["bands"+bt];
+    if(left===S.bandsWarn && S.bandsWarn>0) tgSend(`🎟️ ${bn} werden knapp: nur noch ${left} an der Kasse. Bitte neue bringen!`);
+    if(left===0) tgSend(`‼️ Keine ${bn} mehr an der Kasse! Bitte sofort neue bringen.`);
+    b.classList.add("flash"); setTimeout(()=>b.classList.remove("flash"),120);
+    toast("+1 " + NAME[b.dataset.k]);
+  });
+
+  /* Letzten zurück */
+  $("undoBtn").addEventListener("click", ()=>{
+    const last = S.events[S.events.length-1];
+    if(!last){ toast("Nichts zum Zurücknehmen"); return; }
+    ask({title:"Letzten zurücknehmen?", text:`${NAME[last.k]} von ${fmtTime(last.t)} wird entfernt.`, ok:"Ja, zurück"})
+      .then(r=>{ if(!r) return; const x=S.events.pop(); S.undos=S.undos||[]; S.undos.push({k:x.k, t:x.t, u:Date.now()}); S[x.k==="g"?"bandsG":"bandsN"]++; save(); render(); toast("Zurückgenommen"); });
+  });
+
+  /* Gesamtzahl aufdecken: lang drücken */
+  let holdTimer=null, hideTimer=null;
+  const totalEl = $("total");
+  function reveal(){
+    totalEl.classList.add("revealed");
+    if(S.revealAll) counters.classList.add("revealed");
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, (S.revealSec||4)*1000);
+  }
+  function hide(){ totalEl.classList.remove("revealed"); counters.classList.remove("revealed"); }
+  function startHold(e){ e.preventDefault(); totalEl.classList.add("hold"); clearTimeout(holdTimer); holdTimer=setTimeout(()=>{ totalEl.classList.remove("hold"); reveal(); },700); }
+  function endHold(){ clearTimeout(holdTimer); totalEl.classList.remove("hold"); }
+  totalEl.addEventListener("pointerdown", startHold);
+  ["pointerup","pointercancel","pointerleave"].forEach(t=>totalEl.addEventListener(t,endHold));
+  totalEl.addEventListener("contextmenu", e=>e.preventDefault());
+
+  /* ---------- Dialog ---------- */
+  let dResolve=null;
+  function ask({title,text,ok="OK",danger=false,pin=false}){
+    $("dTitle").textContent=title; $("dText").textContent=text||"";
+    $("dOk").textContent=ok; $("dOk").className = danger ? "danger" : "ok";
+    $("dPin").style.display = pin ? "block" : "none"; $("dPin").value="";
+    $("dErr").style.display = pin ? "block" : "none"; $("dErr").textContent="";
+    $("overlay").classList.add("open");
+    if(pin) setTimeout(()=>$("dPin").focus(),50);
+    return new Promise(res=>{ dResolve=res; });
+  }
+  function closeDialog(val){ $("overlay").classList.remove("open"); const r=dResolve; dResolve=null; r && r(val); }
+  $("dCancel").addEventListener("click", ()=>closeDialog(false));
+  $("dOk").addEventListener("click", ()=>{
+    if($("dPin").style.display==="block") closeDialog($("dPin").value); else closeDialog(true);
+  });
+  $("dPin").addEventListener("keydown", e=>{ if(e.key==="Enter") $("dOk").click(); });
+
+  /* ---------- Auswertung ---------- */
+  function hourly(events){
+    const map = new Map();
+    events.forEach(e=>{
+      const d = new Date(e.t); d.setMinutes(0,0,0);
+      const key = d.getTime();
+      if(!map.has(key)) map.set(key,{m:0,f:0,g:0});
+      map.get(key)[e.k]++;
+    });
+    return [...map.entries()].sort((a,b)=>a[0]-b[0]).map(([t,c])=>{
+      const h = new Date(t).getHours();
+      return {label:`${String(h).padStart(2,"0")}–${String((h+1)%24).padStart(2,"0")} Uhr`, ...c, sum:c.m+c.f+c.g};
+    });
+  }
+  function renderHourly(){
+    const rows = hourly(S.events);
+    if(!rows.length){ $("hourly").innerHTML = '<p class="muted">Noch keine Einträge.</p>'; return; }
+    const max = Math.max(...rows.map(r=>r.sum));
+    const c = counts();
+    let h = '<table><thead><tr><th>Stunde</th><th>Männer</th><th>Frauen</th><th>Gästeliste</th><th>Gesamt</th><th></th></tr></thead><tbody>';
+    rows.forEach(r=>{ h += `<tr><td>${r.label}</td><td>${r.m}</td><td>${r.f}</td><td>${r.g}</td><td>${r.sum}</td><td style="width:22%"><span class="bar" style="width:${Math.max(4,Math.round(r.sum/max*100))}%"></span></td></tr>`; });
+    h += `</tbody><tfoot><tr><td>Summe</td><td>${c.m}</td><td>${c.f}</td><td>${c.g}</td><td>${c.m+c.f+c.g}</td><td></td></tr></tfoot></table>`;
+    const first = S.events[0], last = S.events[S.events.length-1];
+    h += `<p class="muted" style="margin-top:10px">Erster Gast ${fmtTime(first.t)}, letzter ${fmtTime(last.t)}.</p>`;
+    $("hourly").innerHTML = h;
+  }
+
+  /* ---------- Export ---------- */
+  function csv(events, undos){
+    const out = ["Nr;Datum;Uhrzeit;Art"];
+    events.forEach((e,i)=>{ const d=new Date(e.t);
+      out.push(`${i+1};${d.toLocaleDateString("de-DE")};${fmtTime(e.t)};${NAME[e.k]}`); });
+    out.push("", "Stunde;Männer;Frauen;Gästeliste;Gesamt");
+    hourly(events).forEach(r=>out.push(`${r.label};${r.m};${r.f};${r.g};${r.sum}`));
+    const c = {m:0,f:0,g:0}; events.forEach(e=>c[e.k]++);
+    out.push(`Summe;${c.m};${c.f};${c.g};${c.m+c.f+c.g}`);
+    out.push("", `Zurückgenommen (${(undos||[]).length});;;`, "Zurück um;Art;Gezählt um;");
+    (undos||[]).forEach(x=>out.push(`${fmtTime(x.u)};${NAME[x.k]};${fmtTime(x.t)};`));
+    return "﻿" + out.join("\r\n");
+  }
+  function fileName(events){
+    const d = events.length ? new Date(events[0].t) : new Date();
+    const p = n=>String(n).padStart(2,"0");
+    return `Einlass_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(new Date().getHours())}${p(new Date().getMinutes())}.csv`;
+  }
+  async function exportFile(events, undos){
+    const name = fileName(events);
+    const blob = new Blob([csv(events, undos)], {type:"text/csv"});
+    try{
+      const file = new File([blob], name, {type:"text/csv"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file], title:name});
+        return true;
+      }
+    }catch(e){ if(e && e.name==="AbortError") return false; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    return true;
+  }
+  $("exportBtn").addEventListener("click", ()=>{
+    if(!S.events.length){ toast("Noch keine Einträge"); return; }
+    exportFile(S.events, S.undos);
+  });
+
+  /* ---------- Sicherungen ---------- */
+  function renderBackups(){
+    const b = S.backups||[];
+    if(!b.length){ $("backups").innerHTML = '<p class="muted" style="margin-top:10px">Noch keine Sicherungen.</p>'; return; }
+    $("backups").innerHTML = '<p class="muted" style="margin:12px 0 4px">Gesicherte Zählungen auf diesem iPad:</p>' +
+      b.map((x,i)=>`<div><span>${new Date(x.saved).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})} · ${x.events.length} Gäste</span>
+        <span><button data-exp="${i}">Datei</button> <button data-res="${i}">Wiederherstellen</button></span></div>`).join("");
+  }
+  $("backups").addEventListener("click", e=>{
+    const t = e.target;
+    if(t.dataset.exp!==undefined){ { const bk=S.backups[+t.dataset.exp]; exportFile(bk.events, bk.undos); } }
+    if(t.dataset.res!==undefined){
+      const bk = S.backups[+t.dataset.res];
+      ask({title:"Sicherung wiederherstellen?", text:`Die aktuelle Zählung (${S.events.length} Gäste) wird vorher selbst gesichert, dann wird die Sicherung mit ${bk.events.length} Gästen geladen.`, ok:"Wiederherstellen"})
+        .then(r=>{ if(!r) return; backup(); S.events = bk.events.slice(); S.undos=(bk.undos||[]).slice(); save(); render(); renderAll(); toast("Wiederhergestellt"); });
+    }
+  });
+  function backup(){
+    if(!S.events.length && !(S.undos||[]).length) return;
+    S.backups = [{saved:Date.now(), events:S.events.slice(), undos:(S.undos||[]).slice()}, ...(S.backups||[])].slice(0,10);
+    save();
+  }
+
+  /* ---------- Zurücksetzen ---------- */
+  $("resetBtn").addEventListener("click", async ()=>{
+    const p = await ask({title:"PIN eingeben", text:"Zum Zurücksetzen bitte die PIN eingeben.", ok:"Weiter", pin:true});
+    if(p===false) return;
+    if(p !== S.pin){ toast("PIN falsch"); return; }
+    const ok = await ask({title:"Wirklich auf 0 setzen?", text:`${S.events.length} Gäste werden auf 0 gesetzt. Die Zählung wird vorher gesichert, als Datei und auf dem iPad.`, ok:"Ja, zurücksetzen", danger:true});
+    if(!ok) return;
+    const evs = S.events.slice(), uds=(S.undos||[]).slice();
+    backup();
+    if(evs.length) await exportFile(evs, uds);
+    S.events = []; S.undos = []; S.bandsN = S.startN; S.bandsG = S.startG; S.lastOverviewTotal = null; save(); render(); renderAll();
+    toast("Zurückgesetzt, Sicherung liegt in den Einstellungen");
+  });
+
+  /* ---------- PIN ändern ---------- */
+  $("changePinBtn").addEventListener("click", async ()=>{
+    const old = await ask({title:"Aktuelle PIN", text:"Bitte die aktuelle PIN eingeben.", ok:"Weiter", pin:true});
+    if(old===false) return;
+    if(old !== S.pin){ toast("PIN falsch"); return; }
+    const n1 = await ask({title:"Neue PIN", text:"4 bis 8 Ziffern.", ok:"Weiter", pin:true});
+    if(n1===false) return;
+    if(!/^\d{4,8}$/.test(n1)){ toast("Bitte 4 bis 8 Ziffern"); return; }
+    const n2 = await ask({title:"Neue PIN wiederholen", text:"", ok:"Speichern", pin:true});
+    if(n2===false) return;
+    if(n1!==n2){ toast("PINs stimmen nicht überein"); return; }
+    S.pin = n1; save(); toast("PIN geändert");
+  });
+
+  /* ---------- Einstellungen öffnen ---------- */
+  function renderUndos(){
+    const u=(S.undos||[]).slice().reverse();
+    $("undoTitle").textContent = `Zurückgenommen (${u.length})`;
+    $("undoList").innerHTML = u.length ? '<table><thead><tr><th>Zurück um</th><th>Art</th><th>Gezählt um</th></tr></thead><tbody>' +
+      u.map(x=>`<tr><td>${fmtTime(x.u)}</td><td>${NAME[x.k]}</td><td>${fmtTime(x.t)}</td></tr>`).join("") + '</tbody></table>'
+      : '<p class="muted">Noch nichts zurückgenommen.</p>';
+  }
+  function renderAll(){ renderHourly(); renderBackups(); renderUndos();
+    $("revealAll").checked = !!S.revealAll; $("revealSec").value = String(S.revealSec||4);
+    $("startN").value=S.startN; $("startG").value=S.startG; $("bandsWarn").value=S.bandsWarn;
+    $("tgToken").value=S.tgToken; $("tgChat").value=S.tgChat; $("tgOverview").checked=!!S.tgOverview; $("tgMe").value=S.tgMe||""; }
+  $("openSettings").addEventListener("click", ()=>{ renderAll(); $("settings").classList.add("open"); });
+  $("closeSettings").addEventListener("click", ()=>$("settings").classList.remove("open"));
+  $("revealAll").addEventListener("change", e=>{ S.revealAll = e.target.checked; save(); });
+  $("revealSec").addEventListener("change", e=>{ S.revealSec = +e.target.value; save(); });
+
+  /* ---------- Bänder ---------- */
+  $("refillBtn").addEventListener("click", ()=>$("refillOverlay").classList.add("open"));
+  $("refillCancel").addEventListener("click", ()=>$("refillOverlay").classList.remove("open"));
+  $("refillGrid").addEventListener("click", e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    const t=b.dataset.t, n=+b.dataset.n, key="bands"+t, label = t==="G" ? "Gästeliste-Bänder" : "normale Bänder";
+    $("refillOverlay").classList.remove("open");
+    ask({title:`${n} ${label} nachgelegt?`, text:`Bestand geht von ${S[key]} auf ${S[key]+n}.`, ok:"Ja, nachgelegt"})
+      .then(r=>{ if(!r) return; S[key]+=n; save(); render();
+        tgSend(`✅ ${n} ${label} an der Kasse nachgelegt, jetzt ${S[key]}.`); toast("Bänder aktualisiert"); });
+  });
+  [["startN","startN"],["startG","startG"],["bandsWarn","bandsWarn"]].forEach(([id,key])=>{
+    $(id).addEventListener("change", e=>{ const v=parseInt(e.target.value,10);
+      if(isNaN(v)||v<0){ toast("Bitte eine Zahl eintragen"); e.target.value=S[key]; return; }
+      S[key]=v; save(); render(); toast("Gespeichert"); });
+  });
+
+  /* ---------- Telegram ---------- */
+  const API = () => `https://api.telegram.org/bot${S.tgToken.trim()}/`;
+  function clock(t){ return new Date(t||Date.now()).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }
+  function tgReady(){ return S.tgToken.trim() && String(S.tgChat).trim(); }
+  function renderTg(){
+    const el=$("tgState"); if(!el) return;
+    if(!tgReady()){ el.textContent="Telegram nicht eingerichtet"; el.className="tgstate"; return; }
+    const n=(S.queue||[]).length;
+    el.textContent = n ? `⚠︎ ${n} Nachricht${n>1?"en":""} warten auf Internet` : "Telegram ✓";
+    el.className = "tgstate" + (n ? " wait" : "");
+  }
+  function tgSend(text, to){
+    if(to==="me" && !String(S.tgMe).trim()){ return Promise.resolve(false); }
+    S.queue = S.queue||[]; S.queue.push({text, t:Date.now(), to:to||"group"}); save(); renderTg(); return flush();
+  }
+  let flushing=false;
+  async function flush(){
+    if(flushing || !tgReady() || !(S.queue||[]).length) return false;
+    flushing=true; let allOk=true;
+    try{
+      while(S.queue.length){
+        const m=S.queue[0];
+        const late = Date.now()-m.t > 120000 ? `\n(verzögert, ausgelöst ${clock(m.t)} Uhr)` : "";
+        const r = await fetch(API()+"sendMessage",{method:"POST",body:new URLSearchParams({chat_id:String(m.to==="me" ? S.tgMe : S.tgChat).trim(), text:m.text+late})});
+        const j = await r.json().catch(()=>({}));
+        if(!j.ok){ allOk=false; if(r.status>=400 && r.status<500){ $("tgInfo").textContent="Telegram-Fehler: "+(j.description||r.status); } break; }
+        S.queue.shift(); save();
+      }
+    }catch(e){ allOk=false; }
+    flushing=false; renderTg(); return allOk;
+  }
+  setInterval(flush, 20000);
+  window.addEventListener("online", flush);
+
+  $("tgToken").addEventListener("change", e=>{ S.tgToken=e.target.value.trim(); save(); renderTg(); });
+  $("tgChat").addEventListener("change", e=>{ S.tgChat=e.target.value.trim(); save(); renderTg(); flush(); });
+  $("tgMe").addEventListener("change", e=>{ S.tgMe=e.target.value.trim(); save(); });
+  $("tgFindMe").addEventListener("click", async ()=>{
+    S.tgToken=$("tgToken").value.trim(); save();
+    if(!S.tgToken){ $("tgInfo").textContent="Bitte zuerst den Bot-Token eintragen."; return; }
+    try{
+      const j = await (await fetch(API()+"getUpdates")).json();
+      if(!j.ok){ $("tgInfo").textContent="Token stimmt nicht: "+(j.description||""); return; }
+      const chats = j.result.map(u=>(u.message||{}).chat).filter(c=>c && c.type==="private");
+      if(!chats.length){ $("tgInfo").textContent="Nicht gefunden. Schreib dem Bot privat /start und tipp nochmal."; return; }
+      const c=chats[chats.length-1]; S.tgMe=String(c.id); save(); $("tgMe").value=S.tgMe;
+      $("tgInfo").textContent=`Gefunden: ${c.first_name||"du"}. Die Übersicht geht jetzt nur an dich.`;
+      tgSend("👋 Ab jetzt bekommst du hier die Übersicht von der Kasse.","me");
+    }catch(e){ $("tgInfo").textContent="Kein Internet oder Telegram nicht erreichbar."; }
+  });
+  $("tgOverview").addEventListener("change", e=>{ S.tgOverview=e.target.checked; save(); });
+  $("tgFind").addEventListener("click", async ()=>{
+    S.tgToken=$("tgToken").value.trim(); save();
+    if(!S.tgToken){ $("tgInfo").textContent="Bitte zuerst den Bot-Token eintragen."; return; }
+    $("tgInfo").textContent="Suche Gruppe …";
+    try{
+      const j = await (await fetch(API()+"getUpdates")).json();
+      if(!j.ok){ $("tgInfo").textContent="Token stimmt nicht: "+(j.description||""); return; }
+      const chats = j.result.map(u=>(u.message||u.my_chat_member||u.channel_post||{}).chat).filter(c=>c && c.type!=="private");
+      if(!chats.length){ $("tgInfo").textContent="Keine Gruppe gefunden. Bot in die Gruppe holen, dort /start schreiben und nochmal tippen."; return; }
+      const c = chats[chats.length-1];
+      S.tgChat=String(c.id); save(); $("tgChat").value=S.tgChat; renderTg();
+      $("tgInfo").textContent=`Gefunden: „${c.title}“. Jetzt Testnachricht senden.`;
+    }catch(e){ $("tgInfo").textContent="Kein Internet oder Telegram nicht erreichbar."; }
+  });
+  $("tgTest").addEventListener("click", async ()=>{
+    S.tgToken=$("tgToken").value.trim(); S.tgChat=$("tgChat").value.trim(); save();
+    if(!tgReady()){ $("tgInfo").textContent="Bitte Token und Gruppe eintragen."; return; }
+    const ok = await tgSend("👋 Test von der Kasse: Die Verbindung klappt.");
+    $("tgInfo").textContent = ok ? "Testnachricht gesendet ✓" : "Noch nicht gesendet, wird wiederholt.";
+  });
+
+  function overviewText(){
+    const c=counts(), tot=c.m+c.f+c.g, since=Date.now()-30*60000;
+    const recent=S.events.filter(e=>e.t>=since).length;
+    return `📊 Stand ${clock()} Uhr: ${tot} Gäste\nMänner ${c.m} · Frauen ${c.f} · Gästeliste ${c.g}\n+${recent} in den letzten 30 Min\nBänder übrig: normal ${S.bandsN} · Gästeliste ${S.bandsG}`;
+  }
+  $("tgNow").addEventListener("click", ()=>{ if(!String(S.tgMe).trim()){ toast("Erst „Mich finden“ tippen"); return; } tgSend(overviewText(),"me"); toast("Stand gesendet"); });
+  function slotNow(){ return Math.floor(Date.now()/(30*60000)); }
+  if(S.lastSlot===null){ S.lastSlot=slotNow(); save(); }
+  setInterval(()=>{
+    const sl=slotNow(); if(sl===S.lastSlot) return;
+    S.lastSlot=sl; save();
+    const tot=S.events.length;
+    if(!S.tgOverview || !tgReady() || !String(S.tgMe).trim() || !tot || tot===S.lastOverviewTotal) return;
+    S.lastOverviewTotal=tot; save(); tgSend(overviewText(),"me");
+  }, 15000);
+
+  /* ---------- Problem melden ---------- */
+  const PROBLEMS = [
+    ["Wechselgeld","💶 Kasse braucht Wechselgeld"],
+    ["Gästeprobleme","🚨 Problem mit Gast an der Kasse, bitte kommen"],
+    ["Technikprobleme","🔧 Technikproblem an der Kasse"],
+    ["Allgemein","❗ Kasse braucht Hilfe"],
+    ["Hab Durst","🥤 Kasse hat Durst, bitte was zu trinken bringen"]
+  ];
+  const ICONS=["💶","🙋","🔧","💬","🥤"];
+  $("cats").innerHTML = PROBLEMS.map((p,i)=>`<button data-p="${i}"><span class="e">${ICONS[i]}</span>${p[0]}</button>`).join("");
+  $("problemBtn").addEventListener("click", ()=>{
+    if(!tgReady()){ toast("Telegram erst in den Einstellungen einrichten"); return; }
+    $("probOverlay").classList.add("open");
+  });
+  $("probCancel").addEventListener("click", ()=>$("probOverlay").classList.remove("open"));
+  $("cats").addEventListener("click", async e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    $("probOverlay").classList.remove("open");
+    const ok = await tgSend(`${PROBLEMS[+b.dataset.p][1]} (${clock()} Uhr)`);
+    toast(ok ? "Gesendet ✓" : "Wird gesendet, sobald Internet da ist");
+  });
+
+  /* ---------- Kleinkram ---------- */
+  let tt=null;
+  function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),1100); }
+
+  // Bildschirm wach halten (wo der Browser es kann)
+  let lock=null;
+  async function keepAwake(){ try{ if("wakeLock" in navigator && document.visibilityState==="visible") lock = await navigator.wakeLock.request("screen"); }catch(e){} }
+  document.addEventListener("visibilitychange", keepAwake);
+  document.addEventListener("click", ()=>{ if(!lock) keepAwake(); }, {once:false});
+
+  // Andere Tabs/Fenster synchron halten
+  window.addEventListener("storage", e=>{ if(e.key===KEY){ S=load(); render(); } });
+
+  render(); flush();
+
+  // Offline-Betrieb, wenn die App über ihre Web-Adresse läuft
+  if("serviceWorker" in navigator && location.protocol==="https:" && !location.hostname.endsWith("claude.ai")){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
