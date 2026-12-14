@@ -313,17 +313,21 @@
         <h4>Telegram</h4>
         <div class="field">Bot-Token (von BotFather)<input id="tgToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456:ABC..."></div>
         <div class="field">Gruppen-ID<input id="tgChat" autocomplete="off" placeholder="wird automatisch gefunden"></div>
+        <div class="field">Deine private Chat-ID (für die Übersicht nur an dich)<input id="tgMe" autocomplete="off" placeholder="wird automatisch gefunden"></div>
         <div class="inline">
-          <button class="btn" id="tgFind">Gruppe finden</button>
-          <button class="btn petrol" id="tgTest">Testnachricht</button>
+          <button class="btn petrol" id="tgFind">Verbinden</button>
+          <button class="btn" id="tgTest">Testnachricht</button>
         </div>
         <p class="muted" id="tgInfo" style="margin-top:10px"></p>
-        <h4 style="margin-top:16px">Übersicht nur an dich</h4>
-        <div class="field">Deine private Chat-ID<input id="tgMe" autocomplete="off" placeholder="wird automatisch gefunden"></div>
-        <button class="btn" id="tgFindMe">Mich finden</button>
-        <p class="muted">Dafür schreibst du dem Bot einmal privat /start und tippst dann „Mich finden“. Die anderen in der Gruppe bekommen die Übersicht nicht.</p>
+        <p class="muted">Token einsetzen und „Verbinden“ tippen: Die App sucht die Gruppe und dich. Klappt es nicht, in der Gruppe <b>/start@Candykasse_bot</b> und dem Bot privat <b>/start</b> schreiben und nochmal tippen. Übersicht und Rücknahmen gehen nur an dich, nicht an die Gruppe.</p>
         <label class="switch"><span>Übersicht alle 30 Minuten an mich senden</span><input type="checkbox" id="tgOverview"></label>
         <button class="btn" id="tgNow">Stand jetzt senden</button>
+        <h4 style="margin-top:16px">Einrichtung auf anderes Gerät übertragen</h4>
+        <div class="inline">
+          <button class="btn" id="setupCopy">Einrichtung kopieren</button>
+          <button class="btn" id="setupPaste">Einrichtung einfügen</button>
+        </div>
+        <p class="muted">Am eingerichteten Gerät „kopieren“, am anderen Gerät „einfügen“. Übernimmt Telegram, Preise, Bänder und PIN, aber keine Zählung. Geht über die Apple-Zwischenablage (beide Geräte mit derselben Apple-ID, WLAN und Bluetooth an).</p>
       </div>
       <div class="card" style="margin-top:18px">
         <h4>Export</h4>
@@ -720,7 +724,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     const evs = S.events.slice(), uds=(S.undos||[]).slice();
     backup();
     if(evs.length) await exportFile(evs, uds);
-    S.events = []; S.undos = []; S.bandsN = S.startN; S.bandsG = S.startG; S.lastOverviewTotal = null; save(); render(); renderAll();
+    S.events = []; S.undos = []; S.queue = []; S.bandsN = S.startN; S.bandsG = S.startG; S.lastOverviewTotal = null; save(); render(); renderAll();
     toast("Zurückgesetzt, Sicherung liegt in den Einstellungen");
   }
 
@@ -805,6 +809,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     try{
       while(S.queue.length){
         const m=S.queue[0];
+        if(Date.now()-m.t > 3600000){ S.queue.shift(); save(); continue; }
         const late = Date.now()-m.t > 120000 ? `\n(verzögert, ausgelöst ${clock(m.t)} Uhr)` : "";
         const r = await fetch(API()+"sendMessage",{method:"POST",body:new URLSearchParams({chat_id:String(m.to==="me" ? S.tgMe : S.tgChat).trim(), text:m.text+late})});
         const j = await r.json().catch(()=>({}));
@@ -820,33 +825,47 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   $("tgToken").addEventListener("change", e=>{ S.tgToken=e.target.value.trim(); save(); renderTg(); });
   $("tgChat").addEventListener("change", e=>{ S.tgChat=e.target.value.trim(); save(); renderTg(); flush(); });
   $("tgMe").addEventListener("change", e=>{ S.tgMe=e.target.value.trim(); save(); });
-  $("tgFindMe").addEventListener("click", async ()=>{
-    S.tgToken=$("tgToken").value.trim(); save();
-    if(!S.tgToken){ $("tgInfo").textContent="Bitte zuerst den Bot-Token eintragen."; return; }
-    try{
-      const j = await (await fetch(API()+"getUpdates")).json();
-      if(!j.ok){ $("tgInfo").textContent="Token stimmt nicht: "+(j.description||""); return; }
-      const chats = j.result.map(u=>(u.message||{}).chat).filter(c=>c && c.type==="private");
-      if(!chats.length){ $("tgInfo").textContent="Nicht gefunden. Schreib dem Bot privat /start und tipp nochmal."; return; }
-      const c=chats[chats.length-1]; S.tgMe=String(c.id); save(); $("tgMe").value=S.tgMe;
-      $("tgInfo").textContent=`Gefunden: ${c.first_name||"du"}. Die Übersicht geht jetzt nur an dich.`;
-      tgSend("👋 Ab jetzt bekommst du hier die Übersicht von der Kasse.","me");
-    }catch(e){ $("tgInfo").textContent="Kein Internet oder Telegram nicht erreichbar."; }
-  });
   $("tgOverview").addEventListener("change", e=>{ S.tgOverview=e.target.checked; save(); });
   $("tgFind").addEventListener("click", async ()=>{
     S.tgToken=$("tgToken").value.trim(); save();
     if(!S.tgToken){ $("tgInfo").textContent="Bitte zuerst den Bot-Token eintragen."; return; }
-    $("tgInfo").textContent="Suche Gruppe …";
+    $("tgInfo").textContent="Verbinde …";
     try{
       const j = await (await fetch(API()+"getUpdates")).json();
       if(!j.ok){ $("tgInfo").textContent="Token stimmt nicht: "+(j.description||""); return; }
-      const chats = j.result.map(u=>(u.message||u.my_chat_member||u.channel_post||{}).chat).filter(c=>c && c.type!=="private");
-      if(!chats.length){ $("tgInfo").textContent="Keine Gruppe gefunden. Bot in die Gruppe holen, dort /start schreiben und nochmal tippen."; return; }
-      const c = chats[chats.length-1];
-      S.tgChat=String(c.id); save(); $("tgChat").value=S.tgChat; renderTg();
-      $("tgInfo").textContent=`Gefunden: „${c.title}“. Jetzt Testnachricht senden.`;
+      const all = j.result.map(u=>(u.message||u.my_chat_member||u.channel_post||{}).chat).filter(Boolean);
+      const groups = all.filter(c=>c.type!=="private"), mes = all.filter(c=>c.type==="private");
+      const out=[];
+      if(groups.length){ const c=groups[groups.length-1]; S.tgChat=String(c.id); $("tgChat").value=S.tgChat; out.push(`Gruppe „${c.title}“ ✓`); }
+      else if(String(S.tgChat).trim()) out.push("Gruppe bleibt wie eingetragen ✓");
+      else out.push("Gruppe nicht gefunden: in der Gruppe /start@Candykasse_bot schreiben");
+      if(mes.length){ const c=mes[mes.length-1]; S.tgMe=String(c.id); $("tgMe").value=S.tgMe; out.push(`du (${c.first_name||"privat"}) ✓`); }
+      else if(String(S.tgMe).trim()) out.push("du bleibst wie eingetragen ✓");
+      else out.push("du nicht gefunden: dem Bot privat /start schreiben");
+      save(); renderTg();
+      $("tgInfo").textContent = out.join(" · ") + (tgReady() ? ". Jetzt Testnachricht senden." : ". Danach nochmal „Verbinden“.");
     }catch(e){ $("tgInfo").textContent="Kein Internet oder Telegram nicht erreichbar."; }
+  });
+  const SETUP_KEYS=["tgToken","tgChat","tgMe","tgOverview","prices","grpN","resName","resBand","ppName","startN","startG","bandsWarn","revealAll","revealSec","pin"];
+  $("setupCopy").addEventListener("click", async ()=>{
+    const o={}; SETUP_KEYS.forEach(k=>o[k]=S[k]);
+    const code="KASSE1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+    try{ await navigator.clipboard.writeText(code); toast("Einrichtung kopiert. Jetzt am anderen Gerät „Einrichtung einfügen“."); }
+    catch(e){ window.prompt("Diesen Text kopieren:", code); }
+  });
+  $("setupPaste").addEventListener("click", async ()=>{
+    let code="";
+    try{ code = await navigator.clipboard.readText(); }catch(e){}
+    if(!code || !code.trim().startsWith("KASSE1:")) code = window.prompt("Einrichtung hier einfügen (lange tippen, „Einsetzen“):","")||"";
+    code=code.trim(); if(!code) return;
+    try{
+      if(!code.startsWith("KASSE1:")) throw 0;
+      const o=JSON.parse(decodeURIComponent(escape(atob(code.slice(7)))));
+      SETUP_KEYS.forEach(k=>{ if(o[k]!==undefined) S[k]=o[k]; });
+      save(); NAME.r=S.resName||"Reserve"; render(); renderAll(); flush();
+      toast("Einrichtung übernommen ✓");
+      $("tgInfo").textContent = tgReady() ? "Übernommen. Zum Prüfen „Testnachricht“ tippen." : "Übernommen.";
+    }catch(e){ toast("Das ist keine gültige Einrichtung"); }
   });
   $("tgTest").addEventListener("click", async ()=>{
     S.tgToken=$("tgToken").value.trim(); S.tgChat=$("tgChat").value.trim(); save();
