@@ -311,9 +311,9 @@
           <div class="field" style="flex:1">Gästeliste (€)<input id="prG" inputmode="decimal"></div></div>
         <div class="inline"><div class="field" style="flex:1">Gruppenticket: Personen<input id="grpN" inputmode="numeric"></div>
           <div class="field" style="flex:1">Gruppenticket: Preis (€)<input id="prGrp" inputmode="decimal"></div></div>
-        <div class="field">Reserve-Knopf: Name (leer = ausgeblendet)<input id="resName" placeholder="z. B. Ermäßigt"></div>
-        <div class="inline"><div class="field" style="flex:1">Reserve: Preis (€)<input id="prRes" inputmode="decimal"></div>
-          <div class="field" style="flex:1">Reserve: Band<select id="resBand" style="font-size:16px;padding:10px;border-radius:10px;border:1px solid #333;background:#000;color:#fff">
+        <div class="field">Special-Knopf: Name (leer = ausgeblendet)<input id="resName" placeholder="z. B. Ermäßigt"></div>
+        <div class="inline"><div class="field" style="flex:1">Special: Preis (€)<input id="prRes" inputmode="decimal"></div>
+          <div class="field" style="flex:1">Special: Band<select id="resBand" style="font-size:16px;padding:10px;border-radius:10px;border:1px solid #333;background:#000;color:#fff">
             <option value="N">Normales Band</option><option value="G">Gästeliste-Band</option><option value="">Kein Band</option></select></div></div>
         <div class="field">PayPal.me-Name (paypal.me/…)<input id="ppName" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
         <p class="muted">Der Kassenrechner zeigt nur, was zu zahlen ist, und speichert keinen Umsatz.</p>
@@ -326,6 +326,8 @@
           <button class="btn petrol" id="glSave">Liste speichern</button>
           <span class="muted" id="glInfo"></span>
         </div>
+        <label class="switch" style="margin-top:12px"><span>Neue Namen per Telegram empfangen</span><input type="checkbox" id="glTg"></label>
+        <p class="muted">Nur am Kassen-iPad einschalten. Dann schickst du dem Bot „Candy Kasse“ privat eine Nachricht, erste Zeile <b>Gästeliste</b>, darunter die Namen (eine Zeile pro Person). Die App holt sie jede Minute ab und ergänzt die Liste. Braucht eingerichtetes Telegram (Verbinden).</p>
       </div>
       <div class="card" style="margin-bottom:18px">
         <h4>Neuer Abend: Zählung auf 0</h4>
@@ -457,9 +459,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function defaults(){ return {events:[], undos:[], pin:"1234", revealAll:false, revealSec:4, backups:[],
     bandsN:50, bandsG:20, startN:50, startG:20, bandsWarn:10,
     prices:{m:10,f:10,g:0,grp:40,r:0}, grpN:5, resName:"", resBand:"N", ppName:"candyliciousrbg",
-    glNames:[], tgToken:"", tgChat:"", tgMe:"", tgOverview:true, queue:[], lastSlot:null, lastOverviewTotal:null}; }
+    glNames:[], glTg:false, tgUpd:0, tgToken:"", tgChat:"", tgMe:"", tgOverview:true, queue:[], lastSlot:null, lastOverviewTotal:null}; }
   let S = load();
-  NAME.r = S.resName || "Reserve";
+  NAME.r = S.resName || "Special";
   const pers = e => e.n || 1;
   const bandOf = e => e.k==="g" ? "G" : e.k==="r" ? (e.b===undefined ? "N" : e.b) : "N";
   function label(e){ if(e.k==="g" && e.gn) return e.comp ? `${NAME.g}: ${pers(e)}x Begleitung von ${e.gn}` : `${NAME.g}: ${e.gn}${pers(e)>1?` +${pers(e)-1} Begleitung`:""}`; return e.k==="grp" ? `Gruppe (${pers(e)})` : (e.k==="r" ? (e.nm||NAME.r) : NAME[e.k]); }
@@ -482,10 +484,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   const extras=document.createElement("div"); extras.className="extras"; extras.id="extras";
   extras.innerHTML = `<div class="extra" id="ex_grp"><button class="plus" data-k="grp" aria-label="Gruppenticket"><span class="plusSign">+</span></button>
       <span class="name" id="n_grp">Gruppe</span><span class="cnt" id="c_grp">0</span></div>
-    <div class="extra" id="ex_r"><button class="plus" data-k="r" aria-label="Reserve"><span class="plusSign">+</span></button>
-      <span class="name" id="n_r">Reserve</span><span class="cnt" id="c_r">0</span></div>`;
+    <div class="extra" id="ex_r"><button class="plus" data-k="r" aria-label="Special"><span class="plusSign">+</span></button>
+      <span class="name" id="n_r">Special</span><span class="cnt" id="c_r">0</span></div>`;
   const moreBtn=document.createElement("button"); moreBtn.className="morebtn"; moreBtn.id="moreBtn";
-  moreBtn.textContent="Mehr …  (Gruppe / Reserve)";
+  moreBtn.textContent="Mehr …  (Gruppe / Special)";
   counters.appendChild(moreBtn);
   const moreOv=document.createElement("div"); moreOv.className="overlay"; moreOv.id="moreOv";
   moreOv.innerHTML=`<div class="dialog"><h3>Weitere Tickets</h3></div>`;
@@ -510,7 +512,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     ["m","f","g","grp","r"].forEach(k=> $("c_"+k).textContent = c[k]);
     KINDS.forEach(({k})=>{ $("p_"+k).textContent = eur(S.prices[k]); });
     $("n_grp").innerHTML = `Gruppe ${S.grpN} P. <span class="price">${eur(S.prices.grp)}</span>`;
-    NAME.r = S.resName || "Reserve";
+    NAME.r = S.resName || "Special";
     $("n_r").innerHTML = `${esc(NAME.r)} <span class="price">${eur(S.prices.r)}</span>`;
     $("ex_r").classList.toggle("hidden", !S.resName);
     $("extras").classList.toggle("one", !S.resName);
@@ -602,6 +604,31 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       save(); render(); renderGl(); toast("Zurückgenommen");
     }
   });
+  function glClean(arr){ const out=[], seen=new Set((S.glNames||[]).map(x=>x.toLowerCase()));
+    arr.map(x=>x.replace(/[;\t]/g," ").replace(/\s+/g," ").trim().slice(0,60)).forEach(x=>{ if(x && !seen.has(x.toLowerCase())){ seen.add(x.toLowerCase()); out.push(x); } });
+    return out; }
+  $("glTg").addEventListener("change", e=>{ S.glTg=e.target.checked; save(); if(S.glTg) glPoll(); toast(S.glTg?"Empfang per Telegram an":"Empfang per Telegram aus"); });
+  let glPolling=false;
+  async function glPoll(){
+    if(glPolling || !S.glTg || !S.tgToken.trim() || !String(S.tgMe).trim() || !navigator.onLine) return;
+    glPolling=true;
+    try{
+      const j = await (await fetch(API()+"getUpdates?timeout=0&allowed_updates=%5B%22message%22%5D&offset="+((S.tgUpd||0)+1))).json();
+      if(j.ok){
+        let added=[];
+        j.result.forEach(u=>{ S.tgUpd=Math.max(S.tgUpd||0,u.update_id);
+          const m=u.message; if(!m || !m.chat || String(m.chat.id)!==String(S.tgMe).trim() || !m.text) return;
+          const lines=m.text.split(/\r?\n/); if(!/^\s*g(ä|ae|a)steliste\b/i.test(lines[0])) return;
+          const first=lines[0].replace(/^\s*g(ä|ae|a)steliste\s*:?\s*/i,"");
+          const neu=glClean([first, ...lines.slice(1)]); S.glNames=(S.glNames||[]).concat(neu); added=added.concat(neu); });
+        save();
+        if(added.length){ render(); renderGl(); toast(`Gästeliste: ${added.length} neue Namen`);
+          tgSend(`✅ Gästeliste: ${added.length} neue Name${added.length>1?"n":""} übernommen (${added.slice(0,5).join(", ")}${added.length>5?" …":""}). Jetzt ${S.glNames.length} auf der Liste.`,"me"); }
+      }
+    }catch(e){}
+    glPolling=false;
+  }
+  setInterval(glPoll, 60000); setTimeout(glPoll, 3000); window.addEventListener("online", glPoll);
   $("glSave").addEventListener("click", ()=>{
     const seen=new Set();
     S.glNames=$("glText").value.split(/\r?\n/).map(x=>x.replace(/[;\t]/g," ").replace(/\s+/g," ").trim().slice(0,60))
@@ -747,7 +774,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     const out = ["Nr;Datum;Uhrzeit;Art;Personen"];
     events.forEach((e,i)=>{ const d=new Date(e.t);
       out.push(`${i+1};${d.toLocaleDateString("de-DE")};${fmtTime(e.t)};${label(e)};${pers(e)}`); });
-    out.push("", "Stunde;Männer;Frauen;Gästeliste;Gruppe;Reserve;Gesamt");
+    out.push("", "Stunde;Männer;Frauen;Gästeliste;Gruppe;Special;Gesamt");
     hourly(events).forEach(r=>out.push(`${r.label};${r.m};${r.f};${r.g};${r.grp};${r.r};${r.sum}`));
     const c = counts(events);
     out.push(`Summe;${c.m};${c.f};${c.g};${c.grp};${c.r};${c.sum}`);
@@ -854,7 +881,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     $("revealAll").checked = !!S.revealAll; $("revealSec").value = String(S.revealSec||4);
     const dz=v=>String(v).replace(".",","); $("prM").value=dz(S.prices.m); $("prF").value=dz(S.prices.f); $("prG").value=dz(S.prices.g); $("prGrp").value=dz(S.prices.grp); $("prRes").value=dz(S.prices.r);
     $("ppName").value=S.ppName||""; $("grpN").value=S.grpN; $("resName").value=S.resName; $("resBand").value=S.resBand; $("startN").value=S.startN; $("startG").value=S.startG; $("bandsWarn").value=S.bandsWarn;
-    $("tgToken").value=S.tgToken; $("tgChat").value=S.tgChat; $("tgOverview").checked=!!S.tgOverview; $("tgMe").value=S.tgMe||""; $("glText").value=(S.glNames||[]).join("\n"); $("glInfo").textContent=(S.glNames||[]).length?`${S.glNames.length} Namen auf der Liste`:""; }
+    $("tgToken").value=S.tgToken; $("tgChat").value=S.tgChat; $("tgOverview").checked=!!S.tgOverview; $("tgMe").value=S.tgMe||""; $("glText").value=(S.glNames||[]).join("\n"); $("glTg").checked=!!S.glTg; $("glInfo").textContent=(S.glNames||[]).length?`${S.glNames.length} Namen auf der Liste`:""; }
   $("openSettings").addEventListener("click", ()=>{ renderAll(); $("settings").classList.add("open"); });
   $("closeSettings").addEventListener("click", ()=>$("settings").classList.remove("open"));
   $("revealAll").addEventListener("change", e=>{ S.revealAll = e.target.checked; save(); });
@@ -884,7 +911,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       S.prices[k]=v; save(); render(); toast("Preis gespeichert"); });
   });
   $("grpN").addEventListener("change", e=>{ const v=parseInt(e.target.value,10); if(!(v>=2)){ toast("Mindestens 2 Personen"); e.target.value=S.grpN; return; } S.grpN=v; save(); render(); toast("Gespeichert"); });
-  $("resName").addEventListener("change", e=>{ S.resName=e.target.value.trim().slice(0,24); save(); render(); toast(S.resName ? "Reserve-Knopf aktiv" : "Reserve-Knopf ausgeblendet"); });
+  $("resName").addEventListener("change", e=>{ S.resName=e.target.value.trim().slice(0,24); save(); render(); toast(S.resName ? "Special-Knopf aktiv" : "Special-Knopf ausgeblendet"); });
   $("resBand").addEventListener("change", e=>{ S.resBand=e.target.value; save(); toast("Gespeichert"); });
 
   /* ---------- Telegram ---------- */
@@ -962,7 +989,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if(!code.startsWith("KASSE1:")) throw 0;
       const o=JSON.parse(decodeURIComponent(escape(atob(code.slice(7)))));
       SETUP_KEYS.forEach(k=>{ if(o[k]!==undefined) S[k]=o[k]; });
-      save(); NAME.r=S.resName||"Reserve"; render(); renderAll(); flush();
+      save(); NAME.r=S.resName||"Special"; render(); renderAll(); flush();
       toast("Einrichtung übernommen ✓");
       $("tgInfo").textContent = tgReady() ? "Übernommen. Zum Prüfen „Testnachricht“ tippen." : "Übernommen.";
     }catch(e){ toast("Das ist keine gültige Einrichtung"); }
