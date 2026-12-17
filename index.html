@@ -321,7 +321,7 @@
       </div>
       <div class="card" style="margin-bottom:18px">
         <h4>Gästeliste mit Namen</h4>
-        <p class="muted">Eine Zeile pro Person, z. B. aus WhatsApp oder Notizen einfügen. Steht <b>VIP</b> oder <b>Gewinner</b> im Namen (z. B. „Max Muster +1 Gewinner“), geht beim Einlass eine Meldung an die Telegram-Gruppe. Am Einlass öffnet „Gästeliste +“ dann die Namensliste. Steht „+1“ hinter dem Namen, (oder „+2“, „+3“), erscheint nach dem Antippen ein Knopf „+ Begleitung“, der jede Begleitung mitzählt.</p>
+        <p class="muted">Eine Zeile pro Person, z. B. aus WhatsApp oder Notizen einfügen. Steht <b>Wodka</b> hinter dem Namen (z. B. „Max Muster +1 Wodka“), ist er gold markiert und beim Einlass geht eine Meldung an die Telegram-Gruppe. Am Einlass öffnet „Gästeliste +“ dann die Namensliste. Steht „+1“ hinter dem Namen, (oder „+2“, „+3“), erscheint nach dem Antippen ein Knopf „+ Begleitung“, der jede Begleitung mitzählt.</p>
         <textarea id="glText" rows="7" style="width:100%;box-sizing:border-box;font-size:17px;border-radius:12px;background:#000;color:#fff;border:1px solid #333;padding:10px" placeholder="Anna Müller&#10;Ben Schmidt +1&#10;…"></textarea>
         <div class="inline" style="margin-top:10px">
           <button class="btn petrol" id="glSave">Liste speichern</button>
@@ -555,7 +555,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     <div id="glList"></div><div class="inline" style="justify-content:center"><button id="glNoName" class="btn">Ohne Namen einlassen</button><button id="glClose">Schließen</button></div></div>`;
   document.body.appendChild(glOv);
   const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u");
-  function isVip(n){ return /\bvip\b|gewinner|⭐/i.test(n); }
+  function isVip(n){ return /wodka/i.test(n); }
   const glEvs = n => S.events.filter(e=>e.k==="g" && e.gn===n);
   const glHave = n => glEvs(n).reduce((a,e)=>a+pers(e),0);
   const glMax = n => { const m=n.match(/\+\s*(\d+)/); return 1 + (m && +m[1]>0 && +m[1]<20 ? +m[1] : 0); };
