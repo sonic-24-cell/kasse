@@ -558,7 +558,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function isVip(n){ return /wodka/i.test(n); }
   const glEvs = n => S.events.filter(e=>e.k==="g" && e.gn===n);
   const glHave = n => glEvs(n).reduce((a,e)=>a+pers(e),0);
-  const glMax = n => { const m=n.match(/\+\s*(\d+)/); return 1 + (m && +m[1]>0 && +m[1]<20 ? +m[1] : 0); };
+  const glMax = n => { let c=0;
+    (n.match(/\+\s*\d+/g)||[]).forEach(x=>{ const v=+x.replace(/\D/g,""); if(v>0 && v<20) c+=v; });
+    c += (n.match(/\+\s*[^\d\s+]/g)||[]).length;
+    return 1 + Math.min(c,19); };
   let glExp=null;
   function glState(n){ const h=glHave(n), m=glMax(n); return h===0 ? 0 : h<m ? 1 : 2; }
   function renderGl(){
