@@ -97,6 +97,28 @@
   #moreOv .extras,#moreOv .extras.one{display:flex;flex-direction:column;gap:14px}
   #moreOv .moreClose{align-self:center;background:none;border:1px solid #333;color:#aaa;border-radius:12px;padding:10px 30px;font-size:17px}
 
+  /* Gästeliste mit Namen */
+  .glBtn{background:#0b1414;border:1px solid #173232;color:#9cc9c9;border-radius:12px;padding:6px 12px;font-size:16px;font-weight:600;margin-left:auto;margin-right:10px}
+  .glBtn.hidden{display:none}
+  #glOv{z-index:19}
+  #glOv .dialog{width:min(620px,100%);height:min(86vh,900px);text-align:left;display:flex;flex-direction:column;gap:12px}
+  #glOv .glTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  #glOv h3{margin:0;font-size:22px}
+  #glSearch{width:100%;box-sizing:border-box;font-size:22px;padding:14px 16px;border-radius:14px;border:1px solid #333;background:#000;color:#fff}
+  #glList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+  .glRow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:14px 16px;font-size:20px;color:#fff;text-align:left;width:100%}
+  .glRow .st{font-size:15px;color:#7fa9a9;white-space:nowrap}
+  .glRow.done{background:#0c1f1a;border-color:#1d4a3c;color:#8fbfae}
+  .glRow.done .nm{text-decoration:line-through}
+  .glRow.done .st{color:#5fd3a5}
+  .glRow{cursor:pointer;flex-wrap:wrap}
+  .glRow.part{background:#1f1a0c;border-color:#4a3d1d}
+  .glRow.part .st{color:#e0b85a}
+  .glChoice{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .glQ{flex-basis:100%;font-size:15px;color:#9a9a9a}
+  .glChoice .btn{flex:1 1 30%;font-size:18px;padding:14px;min-width:110px}
+  .glEmpty{color:#888;text-align:center;padding:20px}
+  #glClose{align-self:center;background:none;border:1px solid #333;color:#aaa;border-radius:12px;padding:10px 30px;font-size:17px}
   /* Kassenrechner */
   .kasse{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;background:#0b1414;border:1px solid #173232;border-radius:18px;padding:10px 14px;margin-bottom:10px}
   .kasse .pay{display:flex;flex-direction:column;min-width:150px}
@@ -297,6 +319,15 @@
         <p class="muted">Der Kassenrechner zeigt nur, was zu zahlen ist, und speichert keinen Umsatz.</p>
       </div>
       <div class="card" style="margin-bottom:18px">
+        <h4>Gästeliste mit Namen</h4>
+        <p class="muted">Eine Zeile pro Person, z. B. aus WhatsApp oder Notizen einfügen. Am Einlass öffnet „Gästeliste +“ dann die Namensliste. Steht „+1“ hinter dem Namen, (oder „+2“, „+3“), erscheint nach dem Antippen ein Knopf „+ Begleitung“, der jede Begleitung mitzählt.</p>
+        <textarea id="glText" rows="7" style="width:100%;box-sizing:border-box;font-size:17px;border-radius:12px;background:#000;color:#fff;border:1px solid #333;padding:10px" placeholder="Anna Müller&#10;Ben Schmidt +1&#10;…"></textarea>
+        <div class="inline" style="margin-top:10px">
+          <button class="btn petrol" id="glSave">Liste speichern</button>
+          <span class="muted" id="glInfo"></span>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:18px">
         <h4>Neuer Abend: Zählung auf 0</h4>
         <button class="btn danger hold" id="resetBtn"><span class="fill"></span><span class="lbl">3 Sek. gedrückt halten zum Zurücksetzen</span></button>
         <p class="muted">Danach kommt noch die PIN und eine letzte Rückfrage. Vorher wird die Zählung automatisch gesichert: als Datei und zusätzlich auf diesem Gerät.</p>
@@ -426,12 +457,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   function defaults(){ return {events:[], undos:[], pin:"1234", revealAll:false, revealSec:4, backups:[],
     bandsN:50, bandsG:20, startN:50, startG:20, bandsWarn:10,
     prices:{m:10,f:10,g:0,grp:40,r:0}, grpN:5, resName:"", resBand:"N", ppName:"candyliciousrbg",
-    tgToken:"", tgChat:"", tgMe:"", tgOverview:true, queue:[], lastSlot:null, lastOverviewTotal:null}; }
+    glNames:[], tgToken:"", tgChat:"", tgMe:"", tgOverview:true, queue:[], lastSlot:null, lastOverviewTotal:null}; }
   let S = load();
   NAME.r = S.resName || "Reserve";
   const pers = e => e.n || 1;
   const bandOf = e => e.k==="g" ? "G" : e.k==="r" ? (e.b===undefined ? "N" : e.b) : "N";
-  function label(e){ return e.k==="grp" ? `Gruppe (${pers(e)})` : (e.k==="r" ? (e.nm||NAME.r) : NAME[e.k]); }
+  function label(e){ if(e.k==="g" && e.gn) return e.comp ? `${NAME.g}: ${pers(e)}x Begleitung von ${e.gn}` : `${NAME.g}: ${e.gn}${pers(e)>1?` +${pers(e)-1} Begleitung`:""}`; return e.k==="grp" ? `Gruppe (${pers(e)})` : (e.k==="r" ? (e.nm||NAME.r) : NAME[e.k]); }
   function eur(v){ return (Math.round(v*100)/100).toLocaleString("de-DE",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})+" €"; }
   function save(){
     try{ localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -488,27 +519,96 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     $("lastInfo").textContent = last ? `Letzter: ${label(last)} um ${fmtTime(last.t)}` : "Noch kein Eintrag";
     ["N","G"].forEach(t=>{ const v=S["bands"+t];
       $("bands"+t).textContent=v; $("bb"+t).className = v<=0 ? "empty" : v<=S.bandsWarn ? "low" : ""; });
-    renderTg();
+    renderTg(); renderGl();
   }
 
-  function onPlus(ev){
+  function onPlus(ev, gn){
     const b = ev.target.closest(".plus"); if(!b) return;
     const k=b.dataset.k, now=Date.now();
+    if(k==="g" && gn===undefined && (S.glNames||[]).length && !ev.direct){ openGl(); return; }
     const e={k, t:now};
+    if(gn && k==="g"){ e.gn=gn; if(ev.cnt>1) e.n=ev.cnt; if(ev.comp) e.comp=true; }
     if(k==="grp") e.n=S.grpN;
     if(k==="r"){ e.b=S.resBand; e.nm=NAME.r; }
     S.events.push(e);
     useBands(bandOf(e), -pers(e));
-    cartAdd(now, S.prices[k]||0);
+    cartAdd(now, (S.prices[k]||0)*(k==="grp"?1:pers(e)));
     save(); render();
     b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
     const pp=document.createElement("span"); pp.className="pop"; pp.textContent="+1 ✓"; b.appendChild(pp);
     setTimeout(()=>{ pp.remove(); b.classList.remove("flash"); },700);
     try{ navigator.vibrate && navigator.vibrate(40); }catch(e){}
-    toast((k==="grp" ? `+${pers(e)} ` : "+1 ") + label(e));
+    toast((pers(e)>1 ? `+${pers(e)} ` : "+1 ") + label(e));
     if(b.closest("#moreOv")) setTimeout(()=>moreOv.classList.remove("open"),600);
   }
   counters.addEventListener("click", onPlus);
+
+  /* ---------- Gästeliste mit Namen ---------- */
+  const gCard = counters.querySelector('.plus[data-k="g"]').closest(".counter");
+  const glOv=document.createElement("div"); glOv.className="overlay"; glOv.id="glOv";
+  glOv.innerHTML=`<div class="dialog"><div class="glTop"><h3>Gästeliste</h3><span class="muted" id="glCount"></span></div>
+    <input id="glSearch" type="search" placeholder="Name suchen …" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div id="glList"></div><div class="inline" style="justify-content:center"><button id="glNoName" class="btn">Ohne Namen einlassen</button><button id="glClose">Schließen</button></div></div>`;
+  document.body.appendChild(glOv);
+  const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u");
+  const glEvs = n => S.events.filter(e=>e.k==="g" && e.gn===n);
+  const glHave = n => glEvs(n).reduce((a,e)=>a+pers(e),0);
+  const glMax = n => { const m=n.match(/\+\s*(\d+)/); return 1 + (m && +m[1]>0 && +m[1]<20 ? +m[1] : 0); };
+  let glExp=null;
+  function glState(n){ const h=glHave(n), m=glMax(n); return h===0 ? 0 : h<m ? 1 : 2; }
+  function renderGl(){
+    if(!glOv.classList.contains("open")) return;
+    const q=norm($("glSearch").value.trim()), names=S.glNames||[];
+    $("glCount").textContent=`${names.filter(n=>glState(n)>0).length} von ${names.length} da`;
+    const list=names.filter(n=>!q || norm(n).includes(q))
+      .sort((a,b)=>glState(a)-glState(b) || a.localeCompare(b,"de"));
+    $("glList").innerHTML = list.length ? list.map(n=>{ const st=glState(n), ev=glEvs(n)[0], m=glMax(n);
+      let right = st===0 ? "einlassen" : st===1 ? `${glHave(n)} von ${m} da · ${m-glHave(n)} fehl${m-glHave(n)>1?"en":"t"}` : "✓ da seit "+clock(ev.t);
+      let extra = "";
+      if(st===1) extra = `<div class="glChoice"><button class="btn petrol" data-c="comp">+ Begleitung</button></div>`;
+      return `<div class="glRow${st===2?" done":st===1?" part":""}${extra?" exp":""}" role="button" data-n="${esc(n)}"><span class="nm">${esc(n)}</span><span class="st">${right}</span>${extra}</div>`; }).join("")
+      : `<div class="glEmpty">Kein Name gefunden. Gast trotzdem einlassen? Unten „Ohne Namen einlassen“.</div>`;
+  }
+  function openGl(){ glExp=null; $("glSearch").value=""; glOv.classList.add("open"); renderGl(); setTimeout(()=>$("glSearch").focus(),50); }
+  $("glNoName").addEventListener("click", ()=>{ onPlus({target:gCard.querySelector(".plus"), direct:true}); setTimeout(()=>glOv.classList.remove("open"),500); });
+  $("glClose").addEventListener("click", ()=>glOv.classList.remove("open"));
+  $("glSearch").addEventListener("input", ()=>{ glExp=null; renderGl(); });
+  function glAdmit(n, cnt, comp){
+    onPlus({target:gCard.querySelector(".plus"), cnt, comp}, n);
+    glExp=null; $("glSearch").value=""; renderGl();
+    setTimeout(()=>glOv.classList.remove("open"),500);
+  }
+  $("glList").addEventListener("click", async ev=>{
+    const r=ev.target.closest(".glRow"); if(!r) return;
+    const n=S.glNames.find(x=>x===r.dataset.n); if(n===undefined) return;
+    const c=ev.target.closest("[data-c]");
+    if(c){ onPlus({target:gCard.querySelector(".plus"), cnt:1, comp:true}, n); renderGl();
+      if(glState(n)===2) setTimeout(()=>glOv.classList.remove("open"),500); return; }
+    const st=glState(n), m=glMax(n);
+    if(st===0){
+      if(m>1){ onPlus({target:gCard.querySelector(".plus")}, n); renderGl(); return; }
+      glAdmit(n, 1);
+    } else if(st===1){
+      return;
+    } else {
+      const evs=glEvs(n), tot=glHave(n);
+      const ok=await ask({title:"Zurücknehmen?", text:`${n}${tot>1?` (${tot} Personen)`:""} ist seit ${fmtTime(evs[0].t)} eingelassen. Wieder auf „nicht da“ setzen?`, ok:"Ja, zurück"});
+      if(!ok) return;
+      S.undos=S.undos||[];
+      evs.forEach(e=>{ S.events.splice(S.events.indexOf(e),1);
+        S.undos.push(Object.assign({}, e, {u:Date.now()})); useBands(bandOf(e), pers(e));
+        const ci=cart.findIndex(x=>x.t===e.t); if(ci>=0) cart.splice(ci,1);
+        tgSend(`↶ ${clock()} Uhr zurückgenommen: ${label(e)} von ${clock(e.t)} Uhr (heute ${S.undos.length}x)`, "me"); });
+      save(); render(); renderGl(); toast("Zurückgenommen");
+    }
+  });
+  $("glSave").addEventListener("click", ()=>{
+    const seen=new Set();
+    S.glNames=$("glText").value.split(/\r?\n/).map(x=>x.replace(/[;\t]/g," ").replace(/\s+/g," ").trim().slice(0,60))
+      .filter(x=>x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()));
+    save(); render(); $("glText").value=S.glNames.join("\n");
+    $("glInfo").textContent=`${S.glNames.length} Namen gespeichert ✓`; toast("Gästeliste gespeichert");
+  });
   extras.addEventListener("click", onPlus);
 
   function useBands(t, delta){
@@ -754,7 +854,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     $("revealAll").checked = !!S.revealAll; $("revealSec").value = String(S.revealSec||4);
     const dz=v=>String(v).replace(".",","); $("prM").value=dz(S.prices.m); $("prF").value=dz(S.prices.f); $("prG").value=dz(S.prices.g); $("prGrp").value=dz(S.prices.grp); $("prRes").value=dz(S.prices.r);
     $("ppName").value=S.ppName||""; $("grpN").value=S.grpN; $("resName").value=S.resName; $("resBand").value=S.resBand; $("startN").value=S.startN; $("startG").value=S.startG; $("bandsWarn").value=S.bandsWarn;
-    $("tgToken").value=S.tgToken; $("tgChat").value=S.tgChat; $("tgOverview").checked=!!S.tgOverview; $("tgMe").value=S.tgMe||""; }
+    $("tgToken").value=S.tgToken; $("tgChat").value=S.tgChat; $("tgOverview").checked=!!S.tgOverview; $("tgMe").value=S.tgMe||""; $("glText").value=(S.glNames||[]).join("\n"); $("glInfo").textContent=(S.glNames||[]).length?`${S.glNames.length} Namen auf der Liste`:""; }
   $("openSettings").addEventListener("click", ()=>{ renderAll(); $("settings").classList.add("open"); });
   $("closeSettings").addEventListener("click", ()=>$("settings").classList.remove("open"));
   $("revealAll").addEventListener("change", e=>{ S.revealAll = e.target.checked; save(); });
