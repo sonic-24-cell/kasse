@@ -112,6 +112,7 @@
   .glRow.done .nm{text-decoration:line-through}
   .glRow.done .st{color:#5fd3a5}
   .glRow{cursor:pointer;flex-wrap:wrap}
+  .glRow.vip{border-color:#c9a227;box-shadow:inset 4px 0 0 #c9a227}
   .glRow.part{background:#1f1a0c;border-color:#4a3d1d}
   .glRow.part .st{color:#e0b85a}
   .glChoice{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
@@ -320,7 +321,7 @@
       </div>
       <div class="card" style="margin-bottom:18px">
         <h4>Gästeliste mit Namen</h4>
-        <p class="muted">Eine Zeile pro Person, z. B. aus WhatsApp oder Notizen einfügen. Am Einlass öffnet „Gästeliste +“ dann die Namensliste. Steht „+1“ hinter dem Namen, (oder „+2“, „+3“), erscheint nach dem Antippen ein Knopf „+ Begleitung“, der jede Begleitung mitzählt.</p>
+        <p class="muted">Eine Zeile pro Person, z. B. aus WhatsApp oder Notizen einfügen. Steht <b>VIP</b> oder <b>Gewinner</b> im Namen (z. B. „Max Muster +1 Gewinner“), geht beim Einlass eine Meldung an die Telegram-Gruppe. Am Einlass öffnet „Gästeliste +“ dann die Namensliste. Steht „+1“ hinter dem Namen, (oder „+2“, „+3“), erscheint nach dem Antippen ein Knopf „+ Begleitung“, der jede Begleitung mitzählt.</p>
         <textarea id="glText" rows="7" style="width:100%;box-sizing:border-box;font-size:17px;border-radius:12px;background:#000;color:#fff;border:1px solid #333;padding:10px" placeholder="Anna Müller&#10;Ben Schmidt +1&#10;…"></textarea>
         <div class="inline" style="margin-top:10px">
           <button class="btn petrol" id="glSave">Liste speichern</button>
@@ -529,7 +530,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     const k=b.dataset.k, now=Date.now();
     if(k==="g" && gn===undefined && (S.glNames||[]).length && !ev.direct){ openGl(); return; }
     const e={k, t:now};
-    if(gn && k==="g"){ e.gn=gn; if(ev.cnt>1) e.n=ev.cnt; if(ev.comp) e.comp=true; }
+    if(gn && k==="g"){ e.gn=gn; if(ev.cnt>1) e.n=ev.cnt; if(ev.comp) e.comp=true;
+      if(!ev.comp && isVip(gn)) tgSend(`🍾 Gewinner ist da: ${gn} (${clock(now)} Uhr). Wodka-Flasche und Lounge bereit machen!`); }
     if(k==="grp") e.n=S.grpN;
     if(k==="r"){ e.b=S.resBand; e.nm=NAME.r; }
     S.events.push(e);
@@ -553,6 +555,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     <div id="glList"></div><div class="inline" style="justify-content:center"><button id="glNoName" class="btn">Ohne Namen einlassen</button><button id="glClose">Schließen</button></div></div>`;
   document.body.appendChild(glOv);
   const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u");
+  function isVip(n){ return /\bvip\b|gewinner|⭐/i.test(n); }
   const glEvs = n => S.events.filter(e=>e.k==="g" && e.gn===n);
   const glHave = n => glEvs(n).reduce((a,e)=>a+pers(e),0);
   const glMax = n => { const m=n.match(/\+\s*(\d+)/); return 1 + (m && +m[1]>0 && +m[1]<20 ? +m[1] : 0); };
@@ -568,7 +571,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       let right = st===0 ? "einlassen" : st===1 ? `${glHave(n)} von ${m} da · ${m-glHave(n)} fehl${m-glHave(n)>1?"en":"t"}` : "✓ da seit "+clock(ev.t);
       let extra = "";
       if(st===1) extra = `<div class="glChoice"><button class="btn petrol" data-c="comp">+ Begleitung</button></div>`;
-      return `<div class="glRow${st===2?" done":st===1?" part":""}${extra?" exp":""}" role="button" data-n="${esc(n)}"><span class="nm">${esc(n)}</span><span class="st">${right}</span>${extra}</div>`; }).join("")
+      return `<div class="glRow${isVip(n)?" vip":""}${st===2?" done":st===1?" part":""}${extra?" exp":""}" role="button" data-n="${esc(n)}"><span class="nm">${esc(n)}</span><span class="st">${right}</span>${extra}</div>`; }).join("")
       : `<div class="glEmpty">Kein Name gefunden. Gast trotzdem einlassen? Unten „Ohne Namen einlassen“.</div>`;
   }
   function openGl(){ glExp=null; $("glSearch").value=""; glOv.classList.add("open"); renderGl(); setTimeout(()=>$("glSearch").focus(),50); }
