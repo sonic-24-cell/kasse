@@ -854,7 +854,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     const evs = S.events.slice(), uds=(S.undos||[]).slice();
     backup();
     if(evs.length) await exportFile(evs, uds);
-    S.events = []; S.undos = []; S.queue = []; S.bandsN = S.startN; S.bandsG = S.startG; S.lastOverviewTotal = null; save(); render(); renderAll();
+    cart=[]; given=0; S.events = []; S.undos = []; S.queue = []; S.bandsN = S.startN; S.bandsG = S.startG; S.lastOverviewTotal = null; save(); render(); renderAll();
     toast("Zurückgesetzt, Sicherung liegt in den Einstellungen");
   }
 
