@@ -596,8 +596,6 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if(st===0){
       if(m>1){ onPlus({target:gCard.querySelector(".plus")}, n); renderGl(); return; }
       glAdmit(n, 1);
-    } else if(st===1){
-      return;
     } else {
       const evs=glEvs(n), tot=glHave(n);
       const ok=await ask({title:"Zurücknehmen?", text:`${n}${tot>1?` (${tot} Personen)`:""} ist seit ${fmtTime(evs[0].t)} eingelassen. Wieder auf „nicht da“ setzen?`, ok:"Ja, zurück"});
